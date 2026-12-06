@@ -68,9 +68,10 @@ class MainActivity : Activity() {
     }
     private fun nextQuestion() {
         if (usedQuestions.size == questions.size) {
-            questionView.text = "آفرین قهرمان! همه سؤال‌ها رو تموم کردی! 🏅"
-            feedbackView.text = "برای یک ماجراجویی تازه، شروع دوباره رو بزن."
-            answers.removeAllViews(); nextButton.isEnabled = false; return
+            usedQuestions.clear()
+            level++
+            answered = 0
+            feedbackView.text = "🎉 همه چالش‌های این بخش تمام شد؛ مرحله تازه باز شد!"
         }
         var index: Int
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
