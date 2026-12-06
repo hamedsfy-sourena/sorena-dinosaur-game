@@ -111,7 +111,7 @@ class MainActivity : Activity() {
         scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}     🔥 زنجیره: ${fa(streak)}"
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
-        sceneView.setBiome(stageInfo.biome)
+        sceneView.setStage(stageInfo.biome, level % 10 == 0)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
@@ -195,7 +195,10 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var tick = 0f
     private var biome: String = initialBiome
-    fun setBiome(value: String) { if (biome != value) { biome = value; invalidate() } }
+    private var bossMode = false
+    fun setStage(value: String, boss: Boolean) {
+        if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
+    }
     private fun color(value: Int) { p.color = value; p.style = Paint.Style.FILL }
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -260,9 +263,16 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         // animated dinosaur
         val bob = kotlin.math.sin(tick.toDouble()).toFloat()*5f
         canvas.save(); canvas.translate(235f, 130f+bob)
-        color(Color.rgb(49,117,67)); canvas.drawOval(-42f,-30f,38f,25f,p)
+        if (bossMode) canvas.scale(1.42f, 1.42f)
+        color(if (bossMode) Color.rgb(153, 55, 48) else if (biome == "قله یخی") Color.rgb(104, 160, 183) else Color.rgb(49,117,67))
+        canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
         color(Color.WHITE); canvas.drawCircle(34f,-33f,5f,p); color(Color.BLACK); canvas.drawCircle(36f,-33f,2f,p)
+        if (bossMode) {
+            color(Color.rgb(255, 205, 67))
+            val crown = android.graphics.Path().apply { moveTo(5f,-51f); lineTo(9f,-65f); lineTo(20f,-55f); lineTo(29f,-70f); lineTo(38f,-54f); lineTo(47f,-64f); lineTo(48f,-48f); close() }
+            canvas.drawPath(crown,p)
+        }
         color(Color.rgb(36,88,54)); canvas.drawRoundRect(-27f,8f,-15f,43f,6f,6f,p); canvas.drawRoundRect(12f,8f,24f,43f,6f,6f,p)
         val tail=android.graphics.Path().apply { moveTo(-38f,-15f); lineTo(-68f,-30f); lineTo(-52f,0f); close() }; canvas.drawPath(tail,p)
         canvas.restore()
