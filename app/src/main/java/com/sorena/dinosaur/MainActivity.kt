@@ -183,9 +183,9 @@ class MainActivity : Activity() {
                 answered = 0
                 correctInStage = 0
                 bossHealth = 2
-                feedbackView.text = "💫 سورنا خسته شد، اما تسلیم نشد! سه قلبش برگشت؛ این چالش رو دوباره امتحان کن! 💚\\n${q.explanation}"
+                feedbackView.text = "💫 سورنا خسته شد، اما تسلیم نشد! سه قلبش برگشت؛ این چالش رو دوباره امتحان کن! 💚\nپاسخ درست: ${q.options[q.correct]}\n${q.explanation}"
             } else {
-                feedbackView.text = "اوه! یک قلب کم شد ❤️\\n${q.explanation}"
+                feedbackView.text = "اوه! یک قلب کم شد ❤️\nپاسخ درست: ${q.options[q.correct]}\n${q.explanation}"
             }
         }
         updateScore()
