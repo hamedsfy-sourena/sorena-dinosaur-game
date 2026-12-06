@@ -21,10 +21,12 @@ class MainActivity : Activity() {
     private var coins = 0
     private var correctInStage = 0
     private var streak = 0
+    private var bossHealth = 2
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
     private lateinit var stageView: TextView
+    private lateinit var bossView: TextView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
     private lateinit var answers: LinearLayout
@@ -88,6 +90,7 @@ class MainActivity : Activity() {
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
+        bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ مرحله یک نبرد رئیس؛ با پیشرفت، چالش‌ها سخت‌تر می‌شوند! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
@@ -104,18 +107,22 @@ class MainActivity : Activity() {
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
+        bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
+        bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!") + "   |   💚 قلب‌های سورنا: ۳"
     }
     private fun nextQuestion() {
         if (usedQuestions.size == 3) {
             usedQuestions.clear()
             answered = 0
-            if (level % 10 == 0 && correctInStage < 2) {
+            if (level % 10 == 0 && bossHealth > 0) {
                 correctInStage = 0
-                feedbackView.text = "👑 رئیس هنوز شکست نخورده! برای پیروزی باید دست‌کم ۲ پاسخ درست از ۳ چالش داشته باشی. دوباره تلاش کن!"
+                bossHealth = 2
+                feedbackView.text = "👑 رئیس هنوز شکست نخورده! دو ضربه لازم بود؛ دوباره تلاش کن و پاسخ‌های درست بده!"
             } else {
                 val defeatedBoss = level % 10 == 0
                 if (defeatedBoss) coins += 50
                 level++
+                bossHealth = 2
                 correctInStage = 0
                 getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).putInt("coins", coins).apply()
                 feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 سه چالش تمام شد؛ مرحله تازه باز شد!"
@@ -126,7 +133,7 @@ class MainActivity : Activity() {
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
         usedQuestions.add(index); current = questions[index]; answered++
         val stageInfo = StageCatalog.get(level)
-        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\\n" else "🧭 ${stageInfo.title}\\n") + current!!.title
+        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\n" else "🧭 ${stageInfo.title}\n") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
@@ -141,6 +148,7 @@ class MainActivity : Activity() {
             streak++
             score++
             correctInStage++
+            if (level % 10 == 0) bossHealth = (bossHealth - 1).coerceAtLeast(0)
             val reward = if (level % 10 == 0) 25 else if (level >= 60) 15 else 10
             val comboBonus = if (streak >= 3) 5 else 0
             coins += reward + comboBonus
@@ -153,7 +161,7 @@ class MainActivity : Activity() {
         nextButton.isEnabled = true
     }
     private fun restartGame() {
-        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; usedQuestions.clear()
+        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; bossHealth = 2; usedQuestions.clear()
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
