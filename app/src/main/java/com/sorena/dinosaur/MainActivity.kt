@@ -48,17 +48,17 @@ class MainActivity : Activity() {
         scroll.addView(root); setContentView(scroll)
         root.addView(makeText("🦖🌿", 58f))
         root.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("قهرمان کوچولوی دنیای دایناسورها!", 17f))
+        root.addView(makeText("قهرمان دره دایناسورها | بیش از ۱۰۰ مرحله!", 17f))
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("به سؤال‌ها جواب بده، ستاره جمع کن و قهرمان شو!", 16f))
+        root.addView(makeText("هر ۱۰ مرحله یک چالش ویژه؛ هرچه جلوتر بروی سخت‌تر می‌شود! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
         answers = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; root.addView(answers)
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
         nextButton = Button(this).apply { text = "سؤال بعدی 🚀"; textSize = 18f; setOnClickListener { nextQuestion() } }; root.addView(nextButton)
         root.addView(Button(this).apply { text = "شروع دوباره 🔄"; textSize = 16f; setOnClickListener { restartGame() } })
-        root.addView(makeText("هر پاسخ درست = یک ستاره برای سورنا ⭐", 14f))
+        root.addView(makeText("⭐ پاسخ درست = ستاره و پیشرفت | 👑 هر ۱۰ مرحله: نبرد رئیس", 14f))
     }
     private fun updateScore() {
         val digits = "۰۱۲۳۴۵۶۷۸۹"
