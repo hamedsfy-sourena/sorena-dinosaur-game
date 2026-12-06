@@ -141,7 +141,14 @@ class MainActivity : Activity() {
         if (usedQuestions.size >= questionLimit) usedQuestions.clear()
         val eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { it !in usedQuestions }
         index = eligible.random()
-        usedQuestions.add(index); current = questions[index]; answered++
+        usedQuestions.add(index)
+        val original = questions[index]
+        val shuffledOptions = original.options.mapIndexed { optionIndex, option -> optionIndex to option }.shuffled()
+        current = original.copy(
+            options = shuffledOptions.map { it.second },
+            correct = shuffledOptions.indexOfFirst { it.first == original.correct }
+        )
+        answered++
         val stageInfo = StageCatalog.get(level)
         questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\n" else "🧭 ${stageInfo.title}\n") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
