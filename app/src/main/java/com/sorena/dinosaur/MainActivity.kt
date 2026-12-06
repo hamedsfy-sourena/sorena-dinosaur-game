@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var stageView: TextView
     private lateinit var bossView: TextView
     private lateinit var healthView: TextView
+    private lateinit var sceneView: DinoSceneView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
     private lateinit var answers: LinearLayout
@@ -85,7 +86,8 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(20, 24, 20, 28); setBackgroundColor(Color.rgb(239, 248, 226)) }
         scroll.addView(root); setContentView(scroll)
-        root.addView(DinoSceneView(this), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230))
+        sceneView = DinoSceneView(this, StageCatalog.get(level).biome)
+        root.addView(sceneView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230))
         root.addView(makeText("🦖🌿", 42f))
         root.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(20, 91, 62)))
         root.addView(makeText("قهرمان دره دایناسورها | بیش از ۱۰۰ مرحله!", 17f))
@@ -109,6 +111,7 @@ class MainActivity : Activity() {
         scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}     🔥 زنجیره: ${fa(streak)}"
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
+        sceneView.setBiome(stageInfo.biome)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
@@ -188,22 +191,72 @@ class MainActivity : Activity() {
 
 /** Animated hand-drawn adventure scene. Sorena's personalized face will replace
  * the temporary hero design after the family photo is supplied. */
-private class DinoSceneView(context: android.content.Context) : View(context) {
+private class DinoSceneView(context: android.content.Context, initialBiome: String) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var tick = 0f
+    private var biome: String = initialBiome
+    fun setBiome(value: String) { if (biome != value) { biome = value; invalidate() } }
     private fun color(value: Int) { p.color = value; p.style = Paint.Style.FILL }
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
         canvas.save()
         canvas.scale(w / 360f, h / 230f)
-        color(Color.rgb(113, 190, 196)); canvas.drawRoundRect(0f,0f,360f,230f,26f,26f,p)
-        color(Color.rgb(247,205,105)); canvas.drawCircle(300f,42f,23f,p)
-        color(Color.rgb(64,126,91)); canvas.drawOval(-35f,118f,230f,260f,p)
-        color(Color.rgb(42,103,76)); canvas.drawOval(115f,130f,405f,265f,p)
-        // distant volcano
-        color(Color.rgb(105,75,73)); val mountain=android.graphics.Path().apply { moveTo(210f,145f); lineTo(270f,45f); lineTo(330f,145f); close() }; canvas.drawPath(mountain,p)
-        color(Color.rgb(235,105,66)); canvas.drawOval(255f,38f,285f,58f,p)
+        val sky = when (biome) {
+            "دره آتشفشان" -> Color.rgb(91,67,75)
+            "غار بلورین" -> Color.rgb(40,65,91)
+            "قله یخی" -> Color.rgb(151,205,218)
+            "باتلاق مه‌آلود" -> Color.rgb(91,126,116)
+            "بیابان استخوان‌ها" -> Color.rgb(222,174,111)
+            "سرزمین رعد" -> Color.rgb(66,75,105)
+            "قلمرو باستانی" -> Color.rgb(116,100,133)
+            else -> Color.rgb(113,190,196)
+        }
+        color(sky); canvas.drawRoundRect(0f,0f,360f,230f,26f,26f,p)
+        color(if (biome == "قله یخی" || biome == "غار بلورین") Color.rgb(224,244,255) else Color.rgb(247,205,105))
+        canvas.drawCircle(300f,42f,23f,p)
+        val ground = when (biome) {
+            "دره آتشفشان" -> Color.rgb(107,62,54)
+            "غار بلورین" -> Color.rgb(55,87,112)
+            "قله یخی" -> Color.rgb(205,231,236)
+            "باتلاق مه‌آلود" -> Color.rgb(67,103,78)
+            "بیابان استخوان‌ها" -> Color.rgb(177,132,76)
+            "سرزمین رعد" -> Color.rgb(61,76,82)
+            else -> Color.rgb(64,126,91)
+        }
+        color(ground); canvas.drawOval(-35f,118f,230f,260f,p); canvas.drawOval(115f,130f,405f,265f,p)
+        when (biome) {
+            "دره آتشفشان" -> {
+                color(Color.rgb(91,62,66)); val peak=android.graphics.Path().apply { moveTo(190f,150f); lineTo(270f,38f); lineTo(350f,150f); close() }; canvas.drawPath(peak,p)
+                color(Color.rgb(255,112,55)); canvas.drawOval(254f,35f,286f,57f,p)
+                color(Color.rgb(255,173,64)); canvas.drawCircle(270f,67f,5f,p)
+            }
+            "غار بلورین" -> {
+                color(Color.rgb(104,190,220))
+                for (i in 0..4) { val x=35f+i*68f; val crystal=android.graphics.Path().apply { moveTo(x-9f,125f); lineTo(x,65f-(i%2)*18f); lineTo(x+10f,125f); close() }; canvas.drawPath(crystal,p) }
+            }
+            "قله یخی" -> {
+                color(Color.rgb(235,250,255)); val peak=android.graphics.Path().apply { moveTo(170f,145f); lineTo(245f,48f); lineTo(285f,95f); lineTo(320f,35f); lineTo(365f,145f); close() }; canvas.drawPath(peak,p)
+            }
+            "بیابان استخوان‌ها" -> {
+                color(Color.rgb(239,218,174)); canvas.drawOval(35f,105f,88f,121f,p); canvas.drawOval(285f,112f,345f,128f,p)
+            }
+            else -> {
+                color(Color.rgb(105,75,73)); val mountain=android.graphics.Path().apply { moveTo(210f,145f); lineTo(270f,45f); lineTo(330f,145f); close() }; canvas.drawPath(mountain,p)
+                if (biome == "جنگل زمردی" || biome == "جزیره گمشده") {
+                    color(Color.rgb(31,91,65))
+                    for (i in 0..3) { val x=18f+i*92f; canvas.drawRect(x,92f,x+8f,145f,p); canvas.drawCircle(x+4f,88f,22f,p) }
+                }
+            }
+        }
+        if (biome == "باتلاق مه‌آلود") {
+            color(Color.argb(65,230,245,220))
+            for (i in 0..3) canvas.drawOval(i*92f-20f,75f,i*92f+95f,112f,p)
+        }
+        if (biome == "قله یخی" || biome == "غار بلورین") {
+            color(Color.argb(180,255,255,255))
+            for (i in 0..9) { val x=(i*37f+tick*13f)%350f; val y=(i*23f+tick*8f)%150f; canvas.drawCircle(x,y,1.8f,p) }
+        }
         // animated dinosaur
         val bob = kotlin.math.sin(tick.toDouble()).toFloat()*5f
         canvas.save(); canvas.translate(235f, 130f+bob)
