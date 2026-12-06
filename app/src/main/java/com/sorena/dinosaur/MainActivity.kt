@@ -127,7 +127,7 @@ class MainActivity : Activity() {
                 feedbackView.text = "👑 رئیس هنوز شکست نخورده! دو ضربه لازم بود؛ دوباره تلاش کن و پاسخ‌های درست بده!"
             } else {
                 val defeatedBoss = level % 10 == 0
-                if (defeatedBoss) coins += 50
+                if (defeatedBoss) { coins += 50; sceneView.showVictory() }
                 level++
                 bossHealth = 2
                 correctInStage = 0
@@ -210,7 +210,9 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var bossMode = false
     private var impactFrames = 0
     private var impactSuccess = true
+    private var victoryFrames = 0
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
+    fun showVictory() { victoryFrames = 42; invalidate() }
     fun setStage(value: String, boss: Boolean) {
         if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
     }
@@ -277,8 +279,10 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         }
         // animated dinosaur
         val bob = kotlin.math.sin(tick.toDouble()).toFloat()*5f
-        canvas.save(); canvas.translate(235f, 130f+bob)
+        val bossShake = if (impactFrames > 0 && impactSuccess) kotlin.math.sin(impactFrames.toDouble() * 2.4).toFloat() * 5f else 0f
+        canvas.save(); canvas.translate(235f + bossShake, 130f+bob)
         if (bossMode) canvas.scale(1.42f, 1.42f)
+        if (impactFrames > 0 && impactSuccess) canvas.scale(1f, 0.94f)
         color(if (bossMode) Color.rgb(153, 55, 48) else if (biome == "قله یخی") Color.rgb(104, 160, 183) else Color.rgb(49,117,67))
         canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
@@ -293,7 +297,8 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.restore()
         // young explorer hero (temporary generic design)
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
-        canvas.save(); canvas.translate(95f, 145f+run)
+        val jump = kotlin.math.max(0f, kotlin.math.sin(tick.toDouble()*0.72).toFloat()) * 17f
+        canvas.save(); canvas.translate(95f, 145f+run-jump)
         color(Color.rgb(244,190,142)); canvas.drawCircle(0f,-48f,19f,p)
         color(Color.rgb(70,47,35)); canvas.drawArc(-19f,-68f,19f,-34f,180f,180f,true,p)
         color(Color.rgb(37,111,173)); canvas.drawRoundRect(-17f,-28f,17f,18f,9f,9f,p)
@@ -331,6 +336,23 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             }
             p.style = Paint.Style.FILL
             impactFrames--
+        }
+        // celebratory burst after a boss victory
+        if (victoryFrames > 0) {
+            val pulse = (42 - victoryFrames).toFloat()
+            color(Color.rgb(255, 220, 80))
+            for (i in 0..11) {
+                val angle = i * (Math.PI / 6.0)
+                val radius = 18f + pulse * 1.8f
+                val x = 95f + kotlin.math.cos(angle).toFloat() * radius
+                val y = 93f + kotlin.math.sin(angle).toFloat() * radius
+                canvas.drawCircle(x, y, 2.5f + (victoryFrames % 3), p)
+            }
+            p.color = Color.WHITE
+            p.textSize = 17f
+            p.typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+            canvas.drawText("پیروزی سورنا!", 55f, 55f, p)
+            victoryFrames--
         }
         // floating stars
         color(Color.rgb(255,244,170))
