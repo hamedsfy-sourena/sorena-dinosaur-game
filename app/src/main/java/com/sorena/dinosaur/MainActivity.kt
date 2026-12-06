@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
     private lateinit var stageView: TextView
+    private lateinit var challengeProgressView: TextView
     private lateinit var bossView: TextView
     private lateinit var healthView: TextView
     private lateinit var sceneView: DinoSceneView
@@ -120,6 +121,7 @@ class MainActivity : Activity() {
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
+        challengeProgressView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(challengeProgressView)
         bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
         healthView = makeText("", 20f, Color.rgb(190, 55, 65)); root.addView(healthView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
@@ -142,6 +144,11 @@ class MainActivity : Activity() {
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
         healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
+        refreshChallengeProgress()
+    }
+    private fun refreshChallengeProgress() {
+        val done = usedQuestions.size.coerceAtMost(3)
+        challengeProgressView.text = "پیشرفت چالش: " + "🟩".repeat(done) + "⬜".repeat(3 - done) + "  ${done}/۳"
     }
     private fun nextQuestion() {
         if (usedQuestions.size == 3) {
@@ -170,6 +177,7 @@ class MainActivity : Activity() {
         if (eligible.isEmpty()) { usedQuestions.clear(); eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty } }
         index = eligible.random()
         usedQuestions.add(index)
+        refreshChallengeProgress()
         val original = questions[index]
         val shuffledOptions = original.options.mapIndexed { optionIndex, option -> optionIndex to option }.shuffled()
         current = original.copy(
