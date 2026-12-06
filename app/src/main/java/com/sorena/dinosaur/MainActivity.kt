@@ -137,7 +137,10 @@ class MainActivity : Activity() {
             updateScore()
         }
         var index: Int
-        do { index = questions.indices.random() } while (usedQuestions.contains(index))
+        val questionLimit = when { level < 10 -> 32; level < 30 -> 32; level < 60 -> 32; else -> questions.size }
+        if (usedQuestions.size >= questionLimit) usedQuestions.clear()
+        val eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { it !in usedQuestions }
+        index = eligible.random()
         usedQuestions.add(index); current = questions[index]; answered++
         val stageInfo = StageCatalog.get(level)
         questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\n" else "🧭 ${stageInfo.title}\n") + current!!.title
