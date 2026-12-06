@@ -35,7 +35,21 @@ class MainActivity : Activity() {
         Question("کدام جانور امروزی از خویشاوندان نزدیک دایناسورهاست؟", listOf("گربه", "پرندگان", "ماهی قرمز"), 1, "پرندگان امروزی از نسل دایناسورهای پردار هستند."),
         Question("کدام دایناسور زره و دم گرزدار داشت؟", listOf("آنکیلوسور", "ولوسی‌رپتور", "استگوسور"), 0, "آنکیلوسور بدن زره‌دار و دم محکمی داشت."),
         Question("استگوسور روی پشتش چه چیزی داشت؟", listOf("بال بزرگ", "صفحه‌های استخوانی", "شاخ بلند"), 1, "استگوسور صفحه‌های استخوانی روی پشتش داشت."),
-        Question("بیشتر دایناسورهای گیاه‌خوار چه می‌خوردند؟", listOf("برگ و گیاه", "ماهی", "گوشت"), 0, "دایناسورهای گیاه‌خوار از برگ‌ها و گیاهان تغذیه می‌کردند.")
+        Question("بیشتر دایناسورهای گیاه‌خوار چه می‌خوردند؟", listOf("برگ و گیاه", "ماهی", "گوشت"), 0, "دایناسورهای گیاه‌خوار از برگ‌ها و گیاهان تغذیه می‌کردند."),
+        Question("فسیل چیست؟", listOf("باقی‌مانده یا اثر جاندار قدیمی", "سنگ جادویی", "تخم تازه"), 0, "فسیل‌ها سرنخ‌هایی از زندگی گذشته زمین هستند."),
+        Question("دایناسورها در کدام دوران بسیار فراوان بودند؟", listOf("مزوزوئیک", "امروز", "عصر یخبندان اخیر"), 0, "دوران مزوزوئیک عصر دایناسورها نامیده می‌شود."),
+        Question("کدام دایناسور سه شاخ داشت؟", listOf("تریسراتوپس", "استگوسور", "براکیوسور"), 0, "تریسراتوپس سه شاخ و یک یقه استخوانی داشت."),
+        Question("کدام دایناسور سریع و کوچک‌تر از تیرانوسور بود؟", listOf("ولوسی‌رپتور", "براکیوسور", "دیپلودوکوس"), 0, "ولوسی‌رپتورها شکارچیان چابکی بودند."),
+        Question("دایناسورها چگونه به دنیا می‌آمدند؟", listOf("از تخم", "از آب", "از زیر خاک"), 0, "دایناسورها تخم می‌گذاشتند."),
+        Question("کدام جانور پرنده امروزی از نسل دایناسورهاست؟", listOf("مرغ", "پروانه", "خفاش"), 0, "پرندگان امروزی بازماندگان دایناسورهای پردار هستند."),
+        Question("کدام دایناسور صفحه‌هایی روی پشتش داشت؟", listOf("استگوسور", "تریسراتوپس", "تیرانوسور"), 0, "صفحه‌های پشت استگوسور ویژگی معروف آن است."),
+        Question("دایناسورها چند میلیون سال پیش منقرض شدند؟", listOf("حدود ۶۶ میلیون سال پیش", "۶۶ سال پیش", "هزار سال پیش"), 0, "بیشتر دایناسورهای غیرپرنده حدود ۶۶ میلیون سال پیش منقرض شدند."),
+        Question("کدام دایناسور گردن بسیار بلندی داشت؟", listOf("دیپلودوکوس", "تیرانوسور", "ولوسی‌رپتور"), 0, "دیپلودوکوس گیاه‌خوار و دارای گردن و دم بلند بود."),
+        Question("دانشمندان از چه چیزی برای شناخت دایناسورها کمک می‌گیرند؟", listOf("فسیل‌ها", "داستان‌های خیالی", "ابرها"), 0, "فسیل‌ها مهم‌ترین شواهد مستقیم از دایناسورها هستند."),
+        Question("کدام دایناسور بدن زره‌دار داشت؟", listOf("آنکیلوسور", "کامپسوگناتوس", "آرکئوپتریکس"), 0, "آنکیلوسور زره استخوانی و دم گرزدار داشت."),
+        Question("تیرانوسور بیشتر با چه چیزی شکار می‌کرد؟", listOf("آرواره و دندان‌های قوی", "بال‌های بزرگ", "شاخ‌های سه‌گانه"), 0, "تیرانوسور دندان‌ها و آرواره بسیار نیرومندی داشت."),
+        Question("آیا همه دایناسورها غول‌پیکر بودند؟", listOf("نه، بعضی کوچک بودند", "بله، همه بزرگ بودند", "همه هم‌اندازه بودند"), 0, "اندازه دایناسورها بسیار متنوع بود."),
+        Question("کدام محیط برای فسیل‌شدن بقایا مناسب‌تر است؟", listOf("رسوب و گل", "آتش", "باد شدید"), 0, "رسوبات می‌توانند بقایا را سریع بپوشانند و حفظ کنند.")
     )
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +75,7 @@ class MainActivity : Activity() {
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("هر ۱۰ مرحله یک چالش ویژه؛ هرچه جلوتر بروی سخت‌تر می‌شود! 👑", 16f))
+        root.addView(makeText("هر ۱۰ مرحله یک نبرد رئیس؛ با پیشرفت، چالش‌ها سخت‌تر می‌شوند! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
         answers = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; root.addView(answers)
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
@@ -86,13 +100,15 @@ class MainActivity : Activity() {
         var index: Int
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
         usedQuestions.add(index); current = questions[index]; answered++
-        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level\\n" else "🧭 مرحله $level از ۱۰۰+\\n") + current!!.title
+        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${bossName()}\\n" else "🧭 مرحله $level از ۱۰۰+ | ${difficultyName()}\\n") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
             answers.addView(Button(this).apply { text = option; textSize = 17f; setOnClickListener { checkAnswer(optionIndex) } })
         }
     }
+    private fun difficultyName(): String = when { level < 10 -> "آموزشی"; level < 30 -> "ماجراجو"; level < 60 -> "حرفه‌ای"; else -> "افسانه‌ای" }
+    private fun bossName(): String = listOf("تی‌رکس آتشین", "تریسراتوپس سنگی", "رپتور سایه", "اژدهای آتشفشان")[((level / 10) - 1) % 4]
     private fun checkAnswer(index: Int) {
         val q = current ?: return
         if (feedbackView.tag == q.title) return
