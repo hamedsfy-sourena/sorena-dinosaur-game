@@ -23,6 +23,7 @@ class MainActivity : Activity() {
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
+    private lateinit var stageView: TextView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
     private lateinit var answers: LinearLayout
@@ -75,6 +76,7 @@ class MainActivity : Activity() {
         root.addView(makeText("قهرمان دره دایناسورها | بیش از ۱۰۰ مرحله!", 17f))
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
+        stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ مرحله یک نبرد رئیس؛ با پیشرفت، چالش‌ها سخت‌تر می‌شوند! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
@@ -89,6 +91,8 @@ class MainActivity : Activity() {
         fun fa(n: Int) = n.toString().map { digits[it.digitToInt()] }.joinToString("")
         scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}"
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
+        val stageInfo = StageCatalog.get(level)
+        stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
     }
     private fun nextQuestion() {
         if (usedQuestions.size == 3) {
@@ -110,15 +114,14 @@ class MainActivity : Activity() {
         var index: Int
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
         usedQuestions.add(index); current = questions[index]; answered++
-        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${bossName()}\\n" else "🧭 مرحله $level از ۱۰۰+ | ${difficultyName()}\\n") + current!!.title
+        val stageInfo = StageCatalog.get(level)
+        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\\n" else "🧭 ${stageInfo.title}\\n") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
             answers.addView(Button(this).apply { text = option; textSize = 17f; setOnClickListener { checkAnswer(optionIndex) } })
         }
     }
-    private fun difficultyName(): String = when { level < 10 -> "آموزشی"; level < 30 -> "ماجراجو"; level < 60 -> "حرفه‌ای"; else -> "افسانه‌ای" }
-    private fun bossName(): String = listOf("تی‌رکس آتشین", "تریسراتوپس سنگی", "رپتور سایه", "اژدهای آتشفشان")[((level / 10) - 1) % 4]
     private fun checkAnswer(index: Int) {
         val q = current ?: return
         if (feedbackView.tag == q.title) return
