@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private var answered = 0
     private var highScore = 0
     private var coins = 0
+    private var correctInStage = 0
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
@@ -81,7 +82,7 @@ class MainActivity : Activity() {
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
         nextButton = Button(this).apply { text = "سؤال بعدی 🚀"; textSize = 18f; setOnClickListener { nextQuestion() } }; root.addView(nextButton)
         root.addView(Button(this).apply { text = "شروع دوباره 🔄"; textSize = 16f; setOnClickListener { restartGame() } })
-        root.addView(makeText("⭐ پاسخ درست = ستاره و پیشرفت | 👑 هر ۱۰ مرحله: نبرد رئیس", 14f))
+        root.addView(makeText("⭐ هر پاسخ درست سکه می‌دهد | 👑 در نبرد رئیس، از ۳ سؤال حداقل ۲ پاسخ درست لازم است", 14f))
     }
     private fun updateScore() {
         val digits = "۰۱۲۳۴۵۶۷۸۹"
@@ -92,10 +93,19 @@ class MainActivity : Activity() {
     private fun nextQuestion() {
         if (usedQuestions.size == 3) {
             usedQuestions.clear()
-            level++
             answered = 0
-            getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).apply()
-            feedbackView.text = if (level % 10 == 1) "🏆 رئیس قبلی شکست خورد! مرحله تازه باز شد!" else "🎉 سه چالش تمام شد؛ مرحله تازه باز شد!"
+            if (level % 10 == 0 && correctInStage < 2) {
+                correctInStage = 0
+                feedbackView.text = "👑 رئیس هنوز شکست نخورده! برای پیروزی باید دست‌کم ۲ پاسخ درست از ۳ چالش داشته باشی. دوباره تلاش کن!"
+            } else {
+                val defeatedBoss = level % 10 == 0
+                if (defeatedBoss) coins += 50
+                level++
+                correctInStage = 0
+                getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).putInt("coins", coins).apply()
+                feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 سه چالش تمام شد؛ مرحله تازه باز شد!"
+            }
+            updateScore()
         }
         var index: Int
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
@@ -114,17 +124,20 @@ class MainActivity : Activity() {
         if (feedbackView.tag == q.title) return
         feedbackView.tag = q.title
         if (index == q.correct) {
-            score++; if (score % 3 == 0) level++
-            feedbackView.text = "آفرین قهرمان! 🌟\n${q.explanation}"
+            score++
+            correctInStage++
+            val reward = if (level % 10 == 0) 25 else if (level >= 60) 15 else 10
+            coins += reward
+            feedbackView.text = "آفرین قهرمان! 🌟  +$reward سکه\n${q.explanation}"
             if (score > highScore) highScore = score
-            getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).putInt("stage", level).apply()
+            getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
         } else feedbackView.text = "اشکالی نداره، دوباره یاد می‌گیری! 💚\n${q.explanation}"
         updateScore()
         for (i in 0 until answers.childCount) answers.getChildAt(i).isEnabled = false
         nextButton.isEnabled = true
     }
     private fun restartGame() {
-        score = 0; level = 1; coins = 0; answered = 0; usedQuestions.clear()
+        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; usedQuestions.clear()
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
