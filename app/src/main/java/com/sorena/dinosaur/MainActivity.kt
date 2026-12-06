@@ -20,6 +20,7 @@ class MainActivity : Activity() {
     private var highScore = 0
     private var coins = 0
     private var correctInStage = 0
+    private var streak = 0
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
@@ -51,7 +52,17 @@ class MainActivity : Activity() {
         Question("کدام دایناسور بدن زره‌دار داشت؟", listOf("آنکیلوسور", "کامپسوگناتوس", "آرکئوپتریکس"), 0, "آنکیلوسور زره استخوانی و دم گرزدار داشت."),
         Question("تیرانوسور بیشتر با چه چیزی شکار می‌کرد؟", listOf("آرواره و دندان‌های قوی", "بال‌های بزرگ", "شاخ‌های سه‌گانه"), 0, "تیرانوسور دندان‌ها و آرواره بسیار نیرومندی داشت."),
         Question("آیا همه دایناسورها غول‌پیکر بودند؟", listOf("نه، بعضی کوچک بودند", "بله، همه بزرگ بودند", "همه هم‌اندازه بودند"), 0, "اندازه دایناسورها بسیار متنوع بود."),
-        Question("کدام محیط برای فسیل‌شدن بقایا مناسب‌تر است؟", listOf("رسوب و گل", "آتش", "باد شدید"), 0, "رسوبات می‌توانند بقایا را سریع بپوشانند و حفظ کنند.")
+        Question("کدام محیط برای فسیل‌شدن بقایا مناسب‌تر است؟", listOf("رسوب و گل", "آتش", "باد شدید"), 0, "رسوبات می‌توانند بقایا را سریع بپوشانند و حفظ کنند."),
+        Question("کدام دایناسور به خاطر صفحات بزرگ روی پشتش شناخته می‌شود؟", listOf("استگوسور", "تیرانوسور", "کامپسوگناتوس"), 0, "استگوسور صفحه‌های استخوانی مشخصی روی پشتش داشت."),
+        Question("پتروسورها چه جانورانی بودند؟", listOf("خزندگان پرنده و خویشاوند دایناسورها", "ماهی‌های غول‌پیکر", "پستانداران دریایی"), 0, "پتروسورها خزندگان پرنده بودند، اما دایناسور محسوب نمی‌شدند."),
+        Question("کدام دوره پس از ژوراسیک آمد؟", listOf("کرتاسه", "تریاس", "عصر یخبندان"), 0, "ترتیب دوره‌های مزوزوئیک تریاس، ژوراسیک و کرتاسه است."),
+        Question("دانشمندی که فسیل‌ها را بررسی می‌کند چه نام دارد؟", listOf("دیرینه‌شناس", "ستاره‌شناس", "اقیانوس‌شناس"), 0, "دیرینه‌شناسان از فسیل‌ها برای شناخت زندگی گذشته استفاده می‌کنند."),
+        Question("کدام دایناسور منقار اردکی داشت؟", listOf("هادروسور", "تیرانوسور", "آنکیلوسور"), 0, "هادروسورها گروهی از دایناسورهای گیاه‌خوار منقاراردکی بودند."),
+        Question("بیشتر دایناسورهای غیرپرنده چه زمانی از بین رفتند؟", listOf("در پایان دوره کرتاسه", "در آغاز ژوراسیک", "در عصر یخبندان"), 0, "انقراض دایناسورهای غیرپرنده در پایان کرتاسه رخ داد."),
+        Question("کدام ویژگی به پرندگان امروزی کمک به پرواز می‌کند؟", listOf("پرها و بال‌ها", "شاخ‌های بلند", "زره سنگی"), 0, "پرها در پرواز و تنظیم دمای بدن پرندگان نقش دارند."),
+        Question("دایناسورهای گیاه‌خوار معمولاً چه دندان‌هایی داشتند؟", listOf("مناسب بریدن یا خردکردن گیاه", "همیشه نیش‌های بسیار بلند", "بدون هیچ دندانی"), 0, "شکل دندان‌ها با نوع غذای جانور ارتباط داشت."),
+        Question("فسیل ردپا چه چیزی را نشان می‌دهد؟", listOf("نشانه‌ای از حرکت جانور", "رنگ واقعی پوست", "صدای جانور"), 0, "ردپاها می‌توانند درباره اندازه و حرکت جانور اطلاعات بدهند."),
+        Question("کدام جانور باستانی گردن و دم بسیار بلندی داشت؟", listOf("دیپلودوکوس", "ولوسی‌رپتور", "تیرانوسور"), 0, "دیپلودوکوس از دایناسورهای گیاه‌خوار و بسیار درازگردن بود.")
     )
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,7 +100,7 @@ class MainActivity : Activity() {
     private fun updateScore() {
         val digits = "۰۱۲۳۴۵۶۷۸۹"
         fun fa(n: Int) = n.toString().map { digits[it.digitToInt()] }.joinToString("")
-        scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}"
+        scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}     🔥 زنجیره: ${fa(streak)}"
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
@@ -127,20 +138,22 @@ class MainActivity : Activity() {
         if (feedbackView.tag == q.title) return
         feedbackView.tag = q.title
         if (index == q.correct) {
+            streak++
             score++
             correctInStage++
             val reward = if (level % 10 == 0) 25 else if (level >= 60) 15 else 10
-            coins += reward
-            feedbackView.text = "آفرین قهرمان! 🌟  +$reward سکه\n${q.explanation}"
+            val comboBonus = if (streak >= 3) 5 else 0
+            coins += reward + comboBonus
+            feedbackView.text = "آفرین قهرمان! 🌟  +${reward + comboBonus} سکه" + (if (comboBonus > 0) " (جایزه زنجیره پاسخ درست!)" else "") + "\n${q.explanation}"
             if (score > highScore) highScore = score
             getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
-        } else feedbackView.text = "اشکالی نداره، دوباره یاد می‌گیری! 💚\n${q.explanation}"
+        } else { streak = 0; feedbackView.text = "اشکالی نداره، دوباره یاد می‌گیری! 💚\n${q.explanation}" }
         updateScore()
         for (i in 0 until answers.childCount) answers.getChildAt(i).isEnabled = false
         nextButton.isEnabled = true
     }
     private fun restartGame() {
-        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; usedQuestions.clear()
+        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; usedQuestions.clear()
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
