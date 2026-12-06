@@ -22,11 +22,13 @@ class MainActivity : Activity() {
     private var correctInStage = 0
     private var streak = 0
     private var bossHealth = 2
+    private var playerHearts = 3
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
     private lateinit var stageView: TextView
     private lateinit var bossView: TextView
+    private lateinit var healthView: TextView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
     private lateinit var answers: LinearLayout
@@ -91,6 +93,7 @@ class MainActivity : Activity() {
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
         bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
+        healthView = makeText("", 20f, Color.rgb(190, 55, 65)); root.addView(healthView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ مرحله یک نبرد رئیس؛ با پیشرفت، چالش‌ها سخت‌تر می‌شوند! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
@@ -108,7 +111,8 @@ class MainActivity : Activity() {
         val stageInfo = StageCatalog.get(level)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
-        bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!") + "   |   💚 قلب‌های سورنا: ۳"
+        bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
+        healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
     }
     private fun nextQuestion() {
         if (usedQuestions.size == 3) {
@@ -155,13 +159,26 @@ class MainActivity : Activity() {
             feedbackView.text = "آفرین قهرمان! 🌟  +${reward + comboBonus} سکه" + (if (comboBonus > 0) " (جایزه زنجیره پاسخ درست!)" else "") + "\n${q.explanation}"
             if (score > highScore) highScore = score
             getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
-        } else { streak = 0; feedbackView.text = "اشکالی نداره، دوباره یاد می‌گیری! 💚\n${q.explanation}" }
+        } else {
+            streak = 0
+            playerHearts = (playerHearts - 1).coerceAtLeast(0)
+            if (playerHearts == 0) {
+                playerHearts = 3
+                usedQuestions.clear()
+                answered = 0
+                correctInStage = 0
+                bossHealth = 2
+                feedbackView.text = "💫 سورنا خسته شد، اما تسلیم نشد! سه قلبش برگشت؛ این چالش رو دوباره امتحان کن! 💚\\n${q.explanation}"
+            } else {
+                feedbackView.text = "اوه! یک قلب کم شد ❤️\\n${q.explanation}"
+            }
+        }
         updateScore()
         for (i in 0 until answers.childCount) answers.getChildAt(i).isEnabled = false
         nextButton.isEnabled = true
     }
     private fun restartGame() {
-        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; bossHealth = 2; usedQuestions.clear()
+        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; bossHealth = 2; playerHearts = 3; usedQuestions.clear()
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
