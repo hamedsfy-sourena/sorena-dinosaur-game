@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
         nextButton = Button(this).apply { text = "سؤال بعدی 🚀"; textSize = 18f; setOnClickListener { nextQuestion() } }; root.addView(nextButton)
         root.addView(Button(this).apply { text = "شروع دوباره 🔄"; textSize = 16f; setOnClickListener { restartGame() } })
-        root.addView(makeText("⭐ هر پاسخ درست سکه می‌دهد | 👑 در نبرد رئیس، از ۳ سؤال حداقل ۲ پاسخ درست لازم است", 14f))
+        root.addView(makeText("⭐ هر پاسخ درست سکه می‌دهد | 👑 در نبرد رئیس، دو ضربه درست برای شکست لازم است", 14f))
     }
     private fun updateScore() {
         val digits = "۰۱۲۳۴۵۶۷۸۹"
@@ -168,7 +168,7 @@ class MainActivity : Activity() {
             correctInStage++
             if (level % 10 == 0) bossHealth = (bossHealth - 1).coerceAtLeast(0)
             val reward = if (level % 10 == 0) 25 else if (level >= 60) 15 else 10
-            val comboBonus = if (streak >= 3) 5 else 0
+            val comboBonus = if (streak > 0 && streak % 3 == 0) 5 else 0
             coins += reward + comboBonus
             feedbackView.text = "آفرین قهرمان! 🌟  +${reward + comboBonus} سکه" + (if (comboBonus > 0) " (جایزه زنجیره پاسخ درست!)" else "") + "\n${q.explanation}"
             if (score > highScore) highScore = score
