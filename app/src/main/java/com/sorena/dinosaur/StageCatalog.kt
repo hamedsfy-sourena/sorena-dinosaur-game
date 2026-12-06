@@ -12,7 +12,7 @@ object StageCatalog {
         val step = safe % 10
         val difficulty = when { level < 10 -> "آموزشی"; level < 30 -> "ماجراجو"; level < 60 -> "حرفه‌ای"; else -> "افسانه‌ای" }
         val cycle = safe / 100
-        val cycleText = if (cycle == 0) "" else " • دور ${cycle + 1}
+        val cycleText = if (cycle == 0) "" else " • دور ${cycle + 1}"
         return StageInfo("${biomes[zone]} • مرحله ${step + 1}${cycleText}", missions[(step + zone) % missions.size], biomes[zone], bosses[zone], difficulty)
     }
 }
