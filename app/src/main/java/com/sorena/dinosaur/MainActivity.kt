@@ -282,8 +282,21 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(Color.rgb(244,190,142)); canvas.drawCircle(0f,-48f,19f,p)
         color(Color.rgb(70,47,35)); canvas.drawArc(-19f,-68f,19f,-34f,180f,180f,true,p)
         color(Color.rgb(37,111,173)); canvas.drawRoundRect(-17f,-28f,17f,18f,9f,9f,p)
-        color(Color.rgb(35,55,72)); canvas.drawRoundRect(-15f,12f,-4f,48f,5f,5f,p); canvas.drawRoundRect(4f,12f,15f,48f,5f,5f,p)
-        color(Color.rgb(244,190,142)); canvas.drawLine(15f,-18f,30f,-2f,p); p.strokeWidth=5f
+        // explorer backpack and bright adventure scarf
+        color(Color.rgb(190,112, forty = 0)); 
+        color(Color.rgb(190,112,48)); canvas.drawRoundRect(-25f,-23f,-15f,7f,4f,4f,p)
+        color(Color.rgb(245,174,52)); canvas.drawRoundRect(-14f,-23f,15f,-17f,3f,3f,p)
+        // alternating legs create a clear running cycle
+        val stride = kotlin.math.sin(tick.toDouble()*2.2).toFloat()*13f
+        p.color=Color.rgb(35,55,72); p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.strokeCap=Paint.Cap.ROUND
+        canvas.drawLine(-7f,13f,-9f+stride,39f,p)
+        canvas.drawLine(7f,13f,9f-stride,39f,p)
+        p.color=Color.rgb(244,190,142); p.strokeWidth=6f
+        canvas.drawLine(-15f,-17f,-25f+stride*0.45f,-2f,p)
+        canvas.drawLine(15f,-17f,27f-stride*0.45f,-4f,p)
+        p.style=Paint.Style.FILL; p.strokeCap=Paint.Cap.BUTT
+        color(Color.rgb(28,38,48)); canvas.drawOval(-16f,35f+stride*0.18f,-4f,43f+stride*0.18f,p)
+        canvas.drawOval(4f,35f-stride*0.18f,16f,43f-stride*0.18f,p)
         canvas.restore()
         // floating stars
         color(Color.rgb(255,244,170))
