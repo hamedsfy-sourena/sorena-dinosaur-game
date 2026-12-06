@@ -283,7 +283,6 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(Color.rgb(70,47,35)); canvas.drawArc(-19f,-68f,19f,-34f,180f,180f,true,p)
         color(Color.rgb(37,111,173)); canvas.drawRoundRect(-17f,-28f,17f,18f,9f,9f,p)
         // explorer backpack and bright adventure scarf
-        color(Color.rgb(190,112, forty = 0)); 
         color(Color.rgb(190,112,48)); canvas.drawRoundRect(-25f,-23f,-15f,7f,4f,4f,p)
         color(Color.rgb(245,174,52)); canvas.drawRoundRect(-14f,-23f,15f,-17f,3f,3f,p)
         // alternating legs create a clear running cycle
