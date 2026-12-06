@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         highScore = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("high_score", 0)
+        level = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("stage", 1)
         window.statusBarColor = Color.rgb(16, 45, 37)
         window.navigationBarColor = Color.rgb(16, 45, 37)
         buildScreen()
@@ -76,7 +77,7 @@ class MainActivity : Activity() {
         var index: Int
         do { index = questions.indices.random() } while (usedQuestions.contains(index))
         usedQuestions.add(index); current = questions[index]; answered++
-        questionView.text = "سؤال $answered از ${questions.size}\n\n${current!!.title}"
+        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level\\n" else "🧭 مرحله $level از ۱۰۰+\\n") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
@@ -90,7 +91,8 @@ class MainActivity : Activity() {
         if (index == q.correct) {
             score++; if (score % 3 == 0) level++
             feedbackView.text = "آفرین قهرمان! 🌟\n${q.explanation}"
-            if (score > highScore) { highScore = score; getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).apply() }
+            if (score > highScore) highScore = score
+            getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("stage", level).apply()
         } else feedbackView.text = "اشکالی نداره، دوباره یاد می‌گیری! 💚\n${q.explanation}"
         updateScore()
         for (i in 0 until answers.childCount) answers.getChildAt(i).isEnabled = false
@@ -98,6 +100,7 @@ class MainActivity : Activity() {
     }
     private fun restartGame() {
         score = 0; level = 1; answered = 0; usedQuestions.clear()
+        getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).apply()
         updateScore(); nextQuestion()
     }
     data class Question(val title: String, val options: List<String>, val correct: Int, val explanation: String)
