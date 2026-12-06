@@ -152,6 +152,7 @@ class MainActivity : Activity() {
         if (feedbackView.tag == q.title) return
         feedbackView.tag = q.title
         if (index == q.correct) {
+            sceneView.showImpact(true)
             streak++
             score++
             correctInStage++
@@ -163,6 +164,7 @@ class MainActivity : Activity() {
             if (score > highScore) highScore = score
             getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
         } else {
+            sceneView.showImpact(false)
             streak = 0
             playerHearts = (playerHearts - 1).coerceAtLeast(0)
             if (playerHearts == 0) {
@@ -196,6 +198,9 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var tick = 0f
     private var biome: String = initialBiome
     private var bossMode = false
+    private var impactFrames = 0
+    private var impactSuccess = true
+    fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setStage(value: String, boss: Boolean) {
         if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
     }
@@ -297,6 +302,26 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(Color.rgb(28,38,48)); canvas.drawOval(-16f,35f+stride*0.18f,-4f,43f+stride*0.18f,p)
         canvas.drawOval(4f,35f-stride*0.18f,16f,43f-stride*0.18f,p)
         canvas.restore()
+        // brief feedback burst: hit the dinosaur or shield the explorer
+        if (impactFrames > 0) {
+            val centerX = if (impactSuccess) 235f else 95f
+            val centerY = if (impactSuccess) 125f else 100f
+            val progress = (9 - impactFrames).toFloat()
+            val radius = 10f + progress * 4f
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 3.5f
+            p.color = if (impactSuccess) Color.rgb(255,205,65) else Color.rgb(95,220,255)
+            canvas.drawCircle(centerX, centerY, radius, p)
+            for (i in 0..7) {
+                val angle = i * (Math.PI / 4.0)
+                val dx = kotlin.math.cos(angle).toFloat()
+                val dy = kotlin.math.sin(angle).toFloat()
+                canvas.drawLine(centerX + dx * (radius + 3f), centerY + dy * (radius + 3f),
+                    centerX + dx * (radius + 11f), centerY + dy * (radius + 11f), p)
+            }
+            p.style = Paint.Style.FILL
+            impactFrames--
+        }
         // floating stars
         color(Color.rgb(255,244,170))
         for (i in 0..3) { val x=35f+i*78f; val y=25f+(kotlin.math.sin(tick.toDouble()+i).toFloat()*5f); canvas.drawCircle(x,y,3.5f,p) }
