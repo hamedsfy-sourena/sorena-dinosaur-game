@@ -218,47 +218,100 @@ class MainActivity : Activity() {
         }
         textToSpeech?.speak(spoken, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sorena-question")
     }
-    private fun makeText(value: String, size: Float, color: Int = Color.rgb(30, 45, 38)) =
-        TextView(this).apply { text = value; textSize = size; setTextColor(color); gravity = Gravity.CENTER; setPadding(18, 12, 18, 12) }
+    private fun makeText(value: String, size: Float, color: Int = Color.rgb(235, 244, 232)) =
+        TextView(this).apply {
+            text = value; textSize = size; setTextColor(color); gravity = Gravity.CENTER
+            setPadding(14, 9, 14, 9)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+    private fun makePanel(bg: Int = Color.rgb(24, 49, 44)) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(16, 15, 16, 15)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(bg); cornerRadius = 22f * resources.displayMetrics.density
+            setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.rgb(49, 83, 69))
+        }
+        elevation = 5f * resources.displayMetrics.density
+    }
+    private fun styleGameButton(button: Button, fill: Int, ink: Int = Color.WHITE) {
+        button.apply {
+            isAllCaps = false; textSize = 16f; typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(ink)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(fill); cornerRadius = 16f * resources.displayMetrics.density
+                setStroke((resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.argb(90,255,255,255))
+            }
+            setPadding(18,12,18,12); minHeight = (54 * resources.displayMetrics.density).toInt()
+            elevation = 3f * resources.displayMetrics.density
+        }
+    }
+    private fun gap(parent: LinearLayout, dp: Int = 14) {
+        parent.addView(View(this), LinearLayout.LayoutParams(1,(dp * resources.displayMetrics.density).toInt()))
+    }
     private fun buildScreen() {
-        val scroll = ScrollView(this)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(20, 24, 20, 28); setBackgroundColor(Color.rgb(239, 248, 226)) }
+        val d = resources.displayMetrics.density
+        val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(10,25,24)); clipToPadding = false }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            setPadding((16*d).toInt(),(18*d).toInt(),(16*d).toInt(),(28*d).toInt())
+        }
         scroll.addView(root); setContentView(scroll)
+
+        val hero = makePanel(Color.rgb(18,43,38))
+        root.addView(hero, LinearLayout.LayoutParams(-1,-2))
+        hero.addView(makeText("ماجراجویی سورنا",29f,Color.rgb(255,205,91)))
+        hero.addView(makeText("قهرمان دره دایناسورها",16f,Color.rgb(190,218,196)))
         sceneView = DinoSceneView(this, StageCatalog.get(level).biome, selectedDinosaur)
-        root.addView(sceneView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230))
-        root.addView(makeText("🦖🌿", 42f))
-        root.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("قهرمان دره دایناسورها | بیش از ۱۰۰ مرحله!", 17f))
-        root.addView(makeText("📚 صدها تمرین متنوع فارسی و ریاضی پایه اول", 16f, Color.rgb(20, 91, 62)))
-        scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
-        highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
-        stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
-        challengeProgressView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(challengeProgressView)
-        bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
-        healthView = makeText("", 20f, Color.rgb(190, 55, 65)); root.addView(healthView)
-        collectionView = makeText("", 16f, Color.rgb(35, 91, 67)); root.addView(collectionView)
-        medalsView = makeText("", 16f, Color.rgb(151, 92, 0)); root.addView(medalsView)
-        root.addView(Button(this).apply { text = "🦕 فروشگاه دایناسورها"; textSize = 17f; setOnClickListener { showDinosaurShop() } })
-        root.addView(Button(this).apply { text = "🏅 دفتر افتخارات سورنا"; textSize = 17f; setOnClickListener { showMedals() } })
-        wrongNotebookButton = Button(this).apply {
-            textSize = 17f
-            setOnClickListener { showWrongNotebook() }
-        }
-        root.addView(wrongNotebookButton)
-        root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("هر ۱۰ سؤال یک مرحله؛ هر ۱۰ مرحله یک نبرد رئیس! 👑", 16f))
-        questionView = makeText("", 22f); root.addView(questionView)
-        readQuestionButton = Button(this).apply {
-            text = "🔊 خواندن سؤال با صدا"
-            textSize = 16f
-            setOnClickListener { speakCurrentQuestion() }
-        }
-        root.addView(readQuestionButton)
-        answers = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; root.addView(answers)
-        feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
-        nextButton = Button(this).apply { text = "سؤال بعدی 🚀"; textSize = 18f; setOnClickListener { nextQuestion() } }; root.addView(nextButton)
-        root.addView(Button(this).apply { text = "شروع دوباره 🔄"; textSize = 16f; setOnClickListener { restartGame() } })
-        root.addView(makeText("⭐ هر پاسخ درست سکه می‌دهد | 👑 در نبرد رئیس، دو ضربه درست برای شکست لازم است", 14f))
+        hero.addView(sceneView, LinearLayout.LayoutParams(-1,(280*d).toInt()))
+        hero.addView(makeText("🦖 بیش از ۱۰۰ مرحله برای کشف و یادگیری 🦕",15f,Color.rgb(255,220,133)))
+        gap(root)
+
+        val stats = makePanel()
+        root.addView(stats,LinearLayout.LayoutParams(-1,-2))
+        stats.addView(makeText("🏕️ وضعیت ماجراجو",19f,Color.rgb(255,205,91)))
+        scoreView=makeText("",18f,Color.WHITE); stats.addView(scoreView)
+        highScoreView=makeText("",15f,Color.rgb(190,218,196)); stats.addView(highScoreView)
+        stageView=makeText("",15f,Color.rgb(255,220,133)); stats.addView(stageView)
+        challengeProgressView=makeText("",16f,Color.rgb(158,226,174)); stats.addView(challengeProgressView)
+        bossView=makeText("",17f,Color.rgb(255,140,120)); stats.addView(bossView)
+        healthView=makeText("",19f,Color.rgb(255,155,155)); stats.addView(healthView)
+        collectionView=makeText("",14f,Color.rgb(190,218,196)); stats.addView(collectionView)
+        medalsView=makeText("",14f,Color.rgb(255,220,133)); stats.addView(medalsView)
+        gap(root)
+
+        val toolsPanel=makePanel(Color.rgb(21,39,48))
+        root.addView(toolsPanel,LinearLayout.LayoutParams(-1,-2))
+        toolsPanel.addView(makeText("🎒 وسایل و افتخارات سورنا",18f,Color.rgb(126,207,240)))
+        val shop=Button(this).apply { text="🦕 فروشگاه دایناسورها"; setOnClickListener { showDinosaurShop() } }
+        styleGameButton(shop,Color.rgb(111,190,145),Color.rgb(20,39,34))
+        toolsPanel.addView(shop,LinearLayout.LayoutParams(-1,-2)); gap(toolsPanel,8)
+        val medals=Button(this).apply { text="🏅 دفتر افتخارات"; setOnClickListener { showMedals() } }
+        styleGameButton(medals,Color.rgb(244,190,82),Color.rgb(20,39,34))
+        toolsPanel.addView(medals,LinearLayout.LayoutParams(-1,-2)); gap(toolsPanel,8)
+        wrongNotebookButton=Button(this).apply { setOnClickListener { showWrongNotebook() } }
+        styleGameButton(wrongNotebookButton,Color.rgb(112,174,218),Color.rgb(20,39,34))
+        toolsPanel.addView(wrongNotebookButton,LinearLayout.LayoutParams(-1,-2))
+        gap(root)
+
+        val mission=makePanel(Color.rgb(28,43,55))
+        root.addView(mission,LinearLayout.LayoutParams(-1,-2))
+        mission.addView(makeText("⚔️ مأموریت آموزشی",21f,Color.rgb(255,205,91)))
+        mission.addView(makeText("هر پاسخ درست، یک قدم به گنجینه نزدیک‌ترت می‌کند!",14f,Color.rgb(190,218,220)))
+        questionView=makeText("",21f,Color.WHITE); mission.addView(questionView)
+        readQuestionButton=Button(this).apply { text="🔊 گوش دادن به سؤال"; setOnClickListener { speakCurrentQuestion() } }
+        styleGameButton(readQuestionButton,Color.rgb(91,158,205),Color.WHITE)
+        mission.addView(readQuestionButton,LinearLayout.LayoutParams(-1,-2))
+        answers=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(0,(8*d).toInt(),0,0) }
+        mission.addView(answers,LinearLayout.LayoutParams(-1,-2))
+        feedbackView=makeText("",16f,Color.rgb(181,232,183)); mission.addView(feedbackView)
+        nextButton=Button(this).apply { text="سؤال بعدی  ➜"; setOnClickListener { nextQuestion() } }
+        styleGameButton(nextButton,Color.rgb(255,195,79),Color.rgb(30,40,30))
+        mission.addView(nextButton,LinearLayout.LayoutParams(-1,-2))
+        gap(root,10)
+        val restart=Button(this).apply { text="شروع دوباره"; setOnClickListener { restartGame() } }
+        styleGameButton(restart,Color.rgb(75,96,91),Color.WHITE)
+        root.addView(restart,LinearLayout.LayoutParams(-1,-2))
+        root.addView(makeText("⭐ پاسخ درست سکه می‌دهد • 👑 هر ۱۰ مرحله یک نبرد رئیس",13f,Color.rgb(155,184,169)))
     }
     private fun updateScore() {
         val digits = "۰۱۲۳۴۵۶۷۸۹"
@@ -469,7 +522,11 @@ class MainActivity : Activity() {
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
-            answers.addView(Button(this).apply { text = option; textSize = 17f; setOnClickListener { checkAnswer(optionIndex) } })
+            val optionButton = Button(this).apply { text = option; setOnClickListener { checkAnswer(optionIndex) } }
+            styleGameButton(optionButton, if (optionIndex % 2 == 0) Color.rgb(55,91,79) else Color.rgb(62,101,88), Color.WHITE)
+            val params = LinearLayout.LayoutParams(-1,-2)
+            params.bottomMargin = (8 * resources.displayMetrics.density).toInt()
+            answers.addView(optionButton, params)
         }
     }
     private fun checkAnswer(index: Int) {
