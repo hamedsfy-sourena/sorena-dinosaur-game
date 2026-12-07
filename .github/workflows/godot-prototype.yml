@@ -32,16 +32,11 @@ jobs:
           ls -la ~/.local/share/godot/export_templates
       - name: Import and validate project
         run: godot --headless --editor --path godot --quit
-      - name: Install Android build template
-        run: |
-          set -eux
-          timeout 180s godot --headless --editor --path godot --install-android-build-template --quit
-          test -d godot/android/build
       - name: Export Android debug APK
         run: |
           set -eux
           mkdir -p build/android
-          godot --headless --path godot --verbose --export-debug "Android" "$PWD/build/android/Sorena-3D-Prototype.apk"
+          timeout 600s godot --headless --path godot --verbose --install-android-build-template --export-debug "Android" "$PWD/build/android/Sorena-3D-Prototype.apk"
           test -s build/android/Sorena-3D-Prototype.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
