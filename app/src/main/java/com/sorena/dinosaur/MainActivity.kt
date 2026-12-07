@@ -680,15 +680,19 @@ class MainActivity : Activity() {
     }
 
     private fun showDinosaurCareGame() {
+        val prefs = getSharedPreferences("sorena_game", MODE_PRIVATE)
         val panel = makePanel(Color.rgb(20, 48, 47))
-        panel.addView(makeText("🦕 اردوگاه مراقبت از دایناسورها", 22f, Color.rgb(255, 215, 125)))
-        panel.addView(makeText("همراه سورنا امروز به سه چیز نیاز دارد؛ هر سه کار را انجام بده تا جایزه بگیری!", 14f, Color.rgb(202, 226, 214)))
-        val status = makeText("🍎 غذا: منتظر  •  💧 آب: منتظر  •  🎾 بازی: منتظر", 15f, Color.WHITE)
-        panel.addView(status)
-        var selectedCareDino = "تی‌رکس کوچولو"
-        var selectedCareColor = Color.rgb(99,177,116)
-        panel.addView(makeText("اول دوست کوچولوت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
+        panel.addView(makeText("🦕 پناهگاه دوستان سورنا", 22f, Color.rgb(255, 215, 125)))
+        panel.addView(makeText("از دوست کوچولویت مراقبت کن؛ حال خوبش با مهربانی تو بیشتر می‌شود.", 14f, Color.rgb(202, 226, 214)))
+        var selectedCareDino = "تی‌رکس"
+        var selectedCareColor = Color.rgb(212,103,66)
+        val stats = makeText("", 14f, Color.WHITE)
+        val mood = makeText("", 17f, Color.rgb(255,220,145))
+        panel.addView(stats)
+        panel.addView(mood)
         val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        panel.addView(makeText("دوستت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
+        panel.addView(choices, LinearLayout.LayoutParams(-1,-2))
         val scene = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             override fun onDraw(canvas: Canvas) {
@@ -702,7 +706,7 @@ class MainActivity : Activity() {
                 sky.setBounds(0,0,width,height); sky.draw(canvas)
                 paint.color = Color.rgb(71,130,79); canvas.drawOval(w*.08f,h*.70f,w*.92f,h*1.12f,paint)
                 paint.color = selectedCareColor; canvas.drawOval(w*.31f,h*.35f,w*.69f,h*.82f,paint)
-                paint.color = selectedCareColor; canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
+                canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
                 paint.color = Color.rgb(255,226,156); canvas.drawCircle(w*.72f,h*.36f,h*.018f,paint)
                 paint.color = Color.rgb(35,48,42); canvas.drawCircle(w*.725f,h*.36f,h*.009f,paint)
                 paint.color = Color.rgb(226,153,95)
@@ -714,7 +718,27 @@ class MainActivity : Activity() {
                 canvas.drawText("♥",w*.51f,h*.25f,paint)
             }
         }
-        panel.addView(choices, LinearLayout.LayoutParams(-1,-2))
+        panel.addView(scene, LinearLayout.LayoutParams(-1,(175*resources.displayMetrics.density).toInt()))
+        fun statKey(kind: String) = "care_${kind}_${selectedCareDino}"
+        fun statValue(kind: String): Int {
+            val key = statKey(kind)
+            val now = System.currentTimeMillis() / 86400000L
+            val last = prefs.getLong(key + "_day", now)
+            val decay = ((now - last).coerceAtLeast(0L) * 8L).coerceAtMost(100L).toInt()
+            return (prefs.getInt(key, 65) - decay).coerceIn(0,100)
+        }
+        fun refreshCare() {
+            val food = statValue("food")
+            val water = statValue("water")
+            val funLevel = statValue("play")
+            stats.text = "🍎 غذا ${food}%   •   💧 آب ${water}%   •   🎾 شادی ${funLevel}%"
+            val average = (food + water + funLevel) / 3
+            mood.text = when {
+                average >= 75 -> "🥰 ${selectedCareDino} خیلی خوشحاله!"
+                average >= 40 -> "😊 ${selectedCareDino} حالش خوبه."
+                else -> "🥺 ${selectedCareDino} به مراقبت بیشتری نیاز داره."
+            }
+        }
         fun chooseDino(label: String, color: Int) {
             val b = Button(this).apply { text = label; textSize = 11f; isAllCaps = false }
             styleGameButton(b, Color.rgb(57,91,82))
@@ -722,7 +746,7 @@ class MainActivity : Activity() {
                 selectedCareDino = label
                 selectedCareColor = color
                 scene.invalidate()
-                status.text = "همراه انتخاب‌شده: $selectedCareDino"
+                refreshCare()
                 choices.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             }
             choices.addView(b, LinearLayout.LayoutParams(0,(48*resources.displayMetrics.density).toInt(),1f))
@@ -730,36 +754,39 @@ class MainActivity : Activity() {
         chooseDino("تی‌رکس", Color.rgb(212,103,66))
         chooseDino("تریسراتوپس", Color.rgb(105,174,208))
         chooseDino("استگوسور", Color.rgb(90,158,103))
-        panel.addView(scene, LinearLayout.LayoutParams(-1,(175*resources.displayMetrics.density).toInt()))
-        val completed = mutableSetOf<String>()
-        var rewardClaimed = false
-        fun refresh() {
-            status.text = "🍎 غذا: ${if ("food" in completed) "انجام شد ✅" else "منتظر"}  •  💧 آب: ${if ("water" in completed) "انجام شد ✅" else "منتظر"}  •  🎾 بازی: ${if ("play" in completed) "انجام شد ✅" else "منتظر"}"
-            if (completed.size == 3 && !rewardClaimed) {
-                rewardClaimed = true
-                coins += 20
-                saveProgress()
-                status.text = "🎉 آفرین! $selectedCareDino خوشحال شد؛ ۲۰ سکه جایزه گرفتی!"
-                toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
-            }
-        }
-        fun taskButton(label: String, key: String, color: Int) {
+        refreshCare()
+        fun careButton(label: String, kind: String, increase: Int, color: Int) {
             val b = Button(this).apply { text = label }
             styleGameButton(b,color)
             b.setOnClickListener {
-                if (completed.add(key)) {
-                    refresh()
-                    b.isEnabled = false
-                    b.alpha = 0.65f
-                    scene.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                val now = System.currentTimeMillis() / 86400000L
+                val value = (statValue(kind) + increase).coerceAtMost(100)
+                prefs.edit().putInt(statKey(kind),value).putLong(statKey(kind)+"_day",now).apply()
+                refreshCare()
+                b.text = "$label  ✓"
+                b.isEnabled = false
+                b.alpha = 0.7f
+                scene.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                val rewardKey = "care_reward_day_${selectedCareDino}"
+                if (listOf("food","water","play").all { statValue(it) >= 70 }) {
+                    if (prefs.getLong(rewardKey,-1L) != now) {
+                        prefs.edit().putLong(rewardKey,now).apply()
+                        coins += 20
+                        saveProgress()
+                        mood.text = "🎉 آفرین! ${selectedCareDino} خوشحال شد؛ ۲۰ سکه جایزه گرفتی!"
+                        if (soundEnabled) toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK,180)
+                    } else {
+                        mood.text = "💚 مراقبتت عالی بود! جایزه امروز را قبلاً گرفتی."
+                    }
                 }
             }
             panel.addView(b, LinearLayout.LayoutParams(-1,-2))
             gap(panel,7)
         }
-        taskButton("🍎 غذا دادن به دایناسور", "food", Color.rgb(150,91,57))
-        taskButton("💧 آب دادن به دایناسور", "water", Color.rgb(54,116,151))
-        taskButton("🎾 بازی و سرگرمی", "play", Color.rgb(72,133,91))
+        careButton("🍎 غذا دادن", "food", 35, Color.rgb(150,91,57))
+        careButton("💧 آب دادن", "water", 35, Color.rgb(54,116,151))
+        careButton("🎾 بازی و سرگرمی", "play", 35, Color.rgb(72,133,91))
+        panel.addView(makeText("نیازها با گذشت روزها کم‌کم کاهش پیدا می‌کنند؛ هر روز به دیدنشان بیا!", 12f, Color.rgb(174,207,190)))
         val dialog = AlertDialog.Builder(this).setView(panel).setNegativeButton("بازگشت", null).create()
         dialog.setOnDismissListener { if (::scoreView.isInitialized) updateScore() }
         dialog.show()
