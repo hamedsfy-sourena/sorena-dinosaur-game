@@ -29,6 +29,9 @@ class MainActivity : Activity() {
     private var bossDefeats = 0
     private var playerHearts = 3
     private var toneGenerator: ToneGenerator? = null
+    private var textToSpeech: android.speech.tts.TextToSpeech? = null
+    private var speechReady = false
+    private lateinit var readQuestionButton: Button
     private val usedQuestions = mutableSetOf<Int>()
     private val seenQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
@@ -164,8 +167,53 @@ class MainActivity : Activity() {
         window.statusBarColor = Color.rgb(16, 45, 37)
         window.navigationBarColor = Color.rgb(16, 45, 37)
         buildScreen()
+        initPersianSpeech()
         updateScore()
         nextQuestion()
+    }
+    private fun initPersianSpeech() {
+        textToSpeech = android.speech.tts.TextToSpeech(this) { status ->
+            if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                val engine = textToSpeech
+                val result = engine?.setLanguage(java.util.Locale("fa", "IR"))
+                    ?: android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED
+                speechReady = result >= android.speech.tts.TextToSpeech.LANG_AVAILABLE
+                if (!speechReady) {
+                    val fallback = engine?.setLanguage(java.util.Locale("fa"))
+                        ?: android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED
+                    speechReady = fallback >= android.speech.tts.TextToSpeech.LANG_AVAILABLE
+                }
+                if (speechReady) engine?.setSpeechRate(0.82f)
+                if (::readQuestionButton.isInitialized) {
+                    readQuestionButton.text = if (speechReady) "🔊 خواندن سؤال با صدا" else "🔊 صدای فارسی در گوشی فعال نیست"
+                    readQuestionButton.isEnabled = speechReady
+                }
+            } else {
+                speechReady = false
+                if (::readQuestionButton.isInitialized) {
+                    readQuestionButton.text = "🔊 صدای فارسی در گوشی فعال نیست"
+                    readQuestionButton.isEnabled = false
+                }
+            }
+        }
+    }
+    private fun speakCurrentQuestion() {
+        val q = current ?: return
+        if (!speechReady) {
+            feedbackView.text = "برای خواندن سؤال، صدای فارسی را در تنظیمات تبدیل متن به گفتار گوشی فعال کن."
+            return
+        }
+        val labels = listOf("گزینه یک", "گزینه دو", "گزینه سه", "گزینه چهار")
+        val spoken = buildString {
+            append(q.title)
+            q.options.forEachIndexed { index, option ->
+                append(". ")
+                append(labels.getOrElse(index) { "گزینه بعدی" })
+                append(": ")
+                append(option)
+            }
+        }
+        textToSpeech?.speak(spoken, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sorena-question")
     }
     private fun makeText(value: String, size: Float, color: Int = Color.rgb(30, 45, 38)) =
         TextView(this).apply { text = value; textSize = size; setTextColor(color); gravity = Gravity.CENTER; setPadding(18, 12, 18, 12) }
@@ -192,6 +240,12 @@ class MainActivity : Activity() {
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ سؤال یک مرحله؛ هر ۱۰ مرحله یک نبرد رئیس! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
+        readQuestionButton = Button(this).apply {
+            text = "🔊 خواندن سؤال با صدا"
+            textSize = 16f
+            setOnClickListener { speakCurrentQuestion() }
+        }
+        root.addView(readQuestionButton)
         answers = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; root.addView(answers)
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
         nextButton = Button(this).apply { text = "سؤال بعدی 🚀"; textSize = 18f; setOnClickListener { nextQuestion() } }; root.addView(nextButton)
@@ -242,6 +296,9 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         toneGenerator?.release()
         toneGenerator = null
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
         super.onDestroy()
     }
     private fun playFeedback(correct: Boolean) {
