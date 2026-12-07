@@ -688,9 +688,11 @@ class MainActivity : Activity() {
         var selectedCareColor = Color.rgb(212,103,66)
         val stats = makeText("", 14f, Color.WHITE)
         val mood = makeText("", 17f, Color.rgb(255,220,145))
+        val growth = makeText("", 14f, Color.rgb(255,205,120))
         val stock = makeText("", 13f, Color.rgb(255,231,173))
         panel.addView(stats)
         panel.addView(mood)
+        panel.addView(growth)
         panel.addView(stock)
         val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         panel.addView(makeText("دوستت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
@@ -707,6 +709,11 @@ class MainActivity : Activity() {
                 )
                 sky.setBounds(0,0,width,height); sky.draw(canvas)
                 paint.color = Color.rgb(71,130,79); canvas.drawOval(w*.08f,h*.70f,w*.92f,h*1.12f,paint)
+                val xp = prefs.getInt("care_xp_${selectedCareDino}",0)
+                val growthLevel = when { xp >= 25 -> 5; xp >= 16 -> 4; xp >= 9 -> 3; xp >= 4 -> 2; else -> 1 }
+                val growthScale = 1f + (growthLevel-1)*0.065f
+                canvas.save()
+                canvas.scale(growthScale,growthScale,w*.52f,h*.60f)
                 paint.color = selectedCareColor; canvas.drawOval(w*.31f,h*.35f,w*.69f,h*.82f,paint)
                 canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
                 paint.color = Color.rgb(255,226,156); canvas.drawCircle(w*.72f,h*.36f,h*.018f,paint)
@@ -716,6 +723,13 @@ class MainActivity : Activity() {
                 canvas.drawPath(tail,paint)
                 paint.color = Color.rgb(255,190,103)
                 canvas.drawCircle(w*.48f,h*.82f,h*.055f,paint); canvas.drawCircle(w*.64f,h*.82f,h*.055f,paint)
+                if (growthLevel >= 4) {
+                    paint.color = Color.rgb(255,211,91)
+                    canvas.drawCircle(w*.53f,h*.20f,h*.035f,paint)
+                    canvas.drawCircle(w*.49f,h*.23f,h*.018f,paint)
+                    canvas.drawCircle(w*.57f,h*.23f,h*.018f,paint)
+                }
+                canvas.restore()
                 paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER; paint.textSize = 25f
                 canvas.drawText("♥",w*.51f,h*.25f,paint)
             }
@@ -741,6 +755,12 @@ class MainActivity : Activity() {
                 average >= 40 -> "😊 ${selectedCareDino} حالش خوبه."
                 else -> "🥺 ${selectedCareDino} به مراقبت بیشتری نیاز داره."
             }
+            val xp = prefs.getInt("care_xp_${selectedCareDino}",0)
+            val level = when { xp >= 25 -> 5; xp >= 16 -> 4; xp >= 9 -> 3; xp >= 4 -> 2; else -> 1 }
+            val names = listOf("نوزاد","کوچولو","نوجوان","جوان","بالغ افسانه‌ای")
+            val next = listOf(4,9,16,25,25)[level-1]
+            growth.text = "🌱 مرحله رشد: ${names[level-1]}  •  تجربه مراقبت: $xp" +
+                if (level < 5) "  •  تا رشد بعدی: ${next-xp}" else "  •  به اوج رشد رسید!"
         }
         fun chooseDino(label: String, color: Int) {
             val b = Button(this).apply { text = label; textSize = 11f; isAllCaps = false }
@@ -797,7 +817,18 @@ class MainActivity : Activity() {
                 val value = (statValue(kind) + increase).coerceAtMost(100)
                 prefs.edit().putInt(stockKey,stockCount-1).apply()
                 prefs.edit().putInt(statKey(kind),value).putLong(statKey(kind)+"_day",now).apply()
+                val xpKey = "care_xp_${selectedCareDino}"
+                val oldXp = prefs.getInt(xpKey,0)
+                val newXp = (oldXp+1).coerceAtMost(25)
+                prefs.edit().putInt(xpKey,newXp).apply()
+                val oldLevel = when { oldXp >= 25 -> 5; oldXp >= 16 -> 4; oldXp >= 9 -> 3; oldXp >= 4 -> 2; else -> 1 }
+                val newLevel = when { newXp >= 25 -> 5; newXp >= 16 -> 4; newXp >= 9 -> 3; newXp >= 4 -> 2; else -> 1 }
                 refreshCare()
+                scene.invalidate()
+                if (newLevel > oldLevel) {
+                    mood.text = "🎊 تبریک! ${selectedCareDino} رشد کرد و به مرحله ${newLevel} رسید!"
+                    if (soundEnabled) toneGenerator?.startTone(ToneGenerator.TONE_CELEBRATION,300)
+                }
                 b.text = "$label  ✓"
                 b.isEnabled = false
                 b.alpha = 0.7f
