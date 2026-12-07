@@ -273,7 +273,10 @@ class MainActivity : Activity() {
             Triple("تی‌رکس آتشین", "نگهبان آتشفشان", 80),
             Triple("تریسراتوپس یخی", "محافظ قله‌های برفی", 120),
             Triple("رپتور سایه", "سریع و چابک", 160),
-            Triple("آنکیلوسور طلایی", "زره‌پوش افسانه‌ای", 220)
+            Triple("آنکیلوسور طلایی", "زره‌پوش افسانه‌ای", 220),
+            Triple("استگوسور برگ‌تیغ", "نگهبان جنگل‌های سبز", 260),
+            Triple("پتروسور آسمانی", "پرنده باستانی و چابک", 320),
+            Triple("براکیوسور غول‌پیکر", "غول آرام دره‌ها", 400)
         )
         val labels = shop.map { (name, detail, price) ->
             if (name in ownedDinosaurs) "✅ $name — آزاد شده" else "🪙 $name — $price سکه | $detail"
@@ -493,15 +496,29 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             for (i in 0..9) { val x=(i*37f+tick*13f)%350f; val y=(i*23f+tick*8f)%150f; canvas.drawCircle(x,y,1.8f,p) }
         }
         // animated dinosaur
-        val motionSpeed = when (dinosaur) { "رپتور سایه" -> 1.65f; "تی‌رکس آتشین" -> 0.78f; "تریسراتوپس یخی" -> 0.92f; "آنکیلوسور طلایی" -> 0.62f; else -> 1f }
-        val bob = kotlin.math.sin(tick.toDouble()*motionSpeed).toFloat() * when (dinosaur) { "رپتور سایه" -> 8f; "آنکیلوسور طلایی" -> 2.5f; else -> 5f }
+        val motionSpeed = when (dinosaur) {
+            "رپتور سایه" -> 1.65f
+            "پتروسور آسمانی" -> 1.42f
+            "تی‌رکس آتشین" -> 0.78f
+            "استگوسور برگ‌تیغ" -> 0.72f
+            "تریسراتوپس یخی" -> 0.92f
+            "آنکیلوسور طلایی", "براکیوسور غول‌پیکر" -> 0.62f
+            else -> 1f
+        }
+        val bob = kotlin.math.sin(tick.toDouble()*motionSpeed).toFloat() * when (dinosaur) {
+            "رپتور سایه", "پتروسور آسمانی" -> 8f
+            "آنکیلوسور طلایی", "براکیوسور غول‌پیکر" -> 2.5f
+            else -> 5f
+        }
         val bossShake = if (impactFrames > 0 && impactSuccess) kotlin.math.sin(impactFrames.toDouble() * 2.4).toFloat() * 5f else 0f
         // Ground shadow and species-specific idle motion
         color(Color.argb(65, 20, 28, 30)); canvas.drawOval(185f, 151f, 286f, 166f, p)
         val breathing = 1f + kotlin.math.sin(tick.toDouble() * 1.35).toFloat() * 0.025f
         val tailSwing = kotlin.math.sin(tick.toDouble() * motionSpeed * 1.8).toFloat() * when (dinosaur) {
             "رپتور سایه" -> 19f
-            "آنکیلوسور طلایی" -> 7f
+            "آنکیلوسور طلایی", "براکیوسور غول‌پیکر" -> 7f
+            "پتروسور آسمانی" -> 16f
+            "استگوسور برگ‌تیغ" -> 10f
             else -> 12f
         }
         val stepSwing = kotlin.math.sin(tick.toDouble() * motionSpeed * 2.4).toFloat() * 17f
@@ -515,7 +532,16 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             canvas.drawCircle(0f, -5f, 53f + kotlin.math.sin(tick.toDouble()*2).toFloat()*4f, p)
             p.style = Paint.Style.FILL
         }
-        color(when (dinosaur) { "تی‌رکس آتشین" -> Color.rgb(220,82,42); "تریسراتوپس یخی" -> Color.rgb(119,194,220); "رپتور سایه" -> Color.rgb(70,65,105); "آنکیلوسور طلایی" -> Color.rgb(218,169,48); else -> if (bossMode) Color.rgb(153,55,48) else Color.rgb(49,117,67) })
+        color(when (dinosaur) {
+            "تی‌رکس آتشین" -> Color.rgb(220,82,42)
+            "تریسراتوپس یخی" -> Color.rgb(119,194,220)
+            "رپتور سایه" -> Color.rgb(70,65,105)
+            "آنکیلوسور طلایی" -> Color.rgb(218,169,48)
+            "استگوسور برگ‌تیغ" -> Color.rgb(76,145,73)
+            "پتروسور آسمانی" -> Color.rgb(117,105,183)
+            "براکیوسور غول‌پیکر" -> Color.rgb(166,112,72)
+            else -> if (bossMode) Color.rgb(153,55,48) else Color.rgb(49,117,67)
+        })
         canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
         // Tail sways independently from the body
@@ -527,6 +553,28 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             "تریسراتوپس یخی" -> { color(Color.rgb(220,248,255)); for (i in 0..2) { val horn=android.graphics.Path().apply { moveTo(18f+i*12f,-39f); lineTo(23f+i*12f,-57f); lineTo(28f+i*12f,-37f); close() }; canvas.drawPath(horn,p) } }
             "رپتور سایه" -> { color(Color.rgb(35,31,57)); val crest=android.graphics.Path().apply { moveTo(-18f,-25f); lineTo(-29f,-47f); lineTo(-7f,-32f); close() }; canvas.drawPath(crest,p) }
             "آنکیلوسور طلایی" -> { color(Color.rgb(255,218,91)); for (i in 0..3) canvas.drawCircle(-28f+i*17f,-31f,5f,p); canvas.drawCircle(-68f,-14f,8f,p) }
+            "استگوسور برگ‌تیغ" -> {
+                color(Color.rgb(229,115,74))
+                for (i in 0..4) {
+                    val plate = android.graphics.Path().apply {
+                        moveTo(-31f+i*14f,-23f); lineTo(-25f+i*14f,-45f-(i%2)*5f); lineTo(-17f+i*14f,-22f); close()
+                    }
+                    canvas.drawPath(plate,p)
+                }
+            }
+            "پتروسور آسمانی" -> {
+                color(Color.rgb(78,61,143))
+                val leftWing = android.graphics.Path().apply { moveTo(-17f,-12f); lineTo(-53f,-49f); lineTo(-39f,-8f); close() }
+                val rightWing = android.graphics.Path().apply { moveTo(4f,-12f); lineTo(45f,-52f); lineTo(32f,-5f); close() }
+                canvas.drawPath(leftWing,p); canvas.drawPath(rightWing,p)
+                color(Color.rgb(239,205,118)); canvas.drawCircle(45f,-43f,3f,p)
+            }
+            "براکیوسور غول‌پیکر" -> {
+                color(Color.rgb(126,79,51))
+                canvas.drawRoundRect(14f,-68f,28f,4f,7f,7f,p)
+                canvas.drawCircle(27f,-69f,10f,p)
+                color(Color.rgb(230,185,126)); canvas.drawCircle(32f,-72f,2f,p)
+            }
         }
         color(Color.WHITE); canvas.drawCircle(34f,-33f,5f,p); color(Color.BLACK); canvas.drawCircle(36f,-33f,2f,p)
         if (bossMode) {
@@ -535,7 +583,16 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             canvas.drawPath(crown,p)
         }
         // Alternating feet make each dinosaur feel alive
-        color(when (dinosaur) { "تی‌رکس آتشین" -> Color.rgb(135,54,34); "تریسراتوپس یخی" -> Color.rgb(70,139,166); "رپتور سایه" -> Color.rgb(39,35,62); "آنکیلوسور طلایی" -> Color.rgb(150,111,30); else -> Color.rgb(36,88,54) })
+        color(when (dinosaur) {
+            "تی‌رکس آتشین" -> Color.rgb(135,54,34)
+            "تریسراتوپس یخی" -> Color.rgb(70,139,166)
+            "رپتور سایه" -> Color.rgb(39,35,62)
+            "آنکیلوسور طلایی" -> Color.rgb(150,111,30)
+            "استگوسور برگ‌تیغ" -> Color.rgb(48,105,48)
+            "پتروسور آسمانی" -> Color.rgb(74,61,128)
+            "براکیوسور غول‌پیکر" -> Color.rgb(111,73,49)
+            else -> Color.rgb(36,88,54)
+        })
         canvas.save(); canvas.rotate(stepSwing, -20f, 8f); canvas.drawRoundRect(-27f,8f,-15f,43f,6f,6f,p); canvas.restore()
         canvas.save(); canvas.rotate(-stepSwing, 15f, 8f); canvas.drawRoundRect(12f,8f,24f,43f,6f,6f,p); canvas.restore()
         // Small jaw and nostril details
@@ -587,6 +644,29 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             "رپتور سایه" -> {
                 color(Color.argb(55, 30, 25, 55))
                 for (i in 0..2) canvas.drawOval(198f+i*18f, 145f+i*2f, 235f+i*18f, 154f+i*2f, p)
+            }
+            "استگوسور برگ‌تیغ" -> {
+                color(Color.rgb(139, 190, 86))
+                for (i in 0..4) {
+                    val x = 205f + ((i * 17f + tick * 19f) % 70f)
+                    val y = 75f + ((i * 13f + tick * 11f) % 48f)
+                    canvas.drawOval(x,y,x+5f,y+9f,p)
+                }
+            }
+            "پتروسور آسمانی" -> {
+                color(Color.argb(190, 230, 225, 255))
+                for (i in 0..4) {
+                    val x = 200f + ((i * 21f + tick * 24f) % 75f)
+                    val y = 70f + ((i * 9f + tick * 15f) % 50f)
+                    canvas.drawCircle(x,y,2.1f,p)
+                }
+            }
+            "براکیوسور غول‌پیکر" -> {
+                color(Color.argb(75, 120, 88, 55))
+                for (i in 0..3) {
+                    val x = 194f + ((i * 19f + tick * 8f) % 72f)
+                    canvas.drawCircle(x,151f-(i%2)*5f,3f,p)
+                }
             }
         }
         if (impactFrames > 0) {
