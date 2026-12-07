@@ -47,7 +47,7 @@ class MainActivity : Activity() {
     private lateinit var answers: LinearLayout
     private lateinit var nextButton: Button
     private var current: Question? = null
-    private val questions = listOf(
+    private val questions = (listOf(
         // فارسی پایه اول: شناخت صدا و حرف
         Question("کدام کلمه با صدای «آ» شروع می‌شود؟", listOf("آب", "نان", "سیب"), 0, "آب با صدای آ شروع می‌شود."),
         Question("کدام کلمه با حرف «م» شروع می‌شود؟", listOf("ماه", "سیب", "نان"), 0, "ماه با حرف م شروع می‌شود."),
@@ -127,7 +127,7 @@ class MainActivity : Activity() {
         Question("اگر ۳ سیب داشته باشی و ۲ سیب دیگر بگیری، چند سیب داری؟", listOf("۴", "۵", "۶"), 1, "سه به‌علاوه دو می‌شود پنج.", topic = "ریاضی"),
         Question("عدد قبل از ۱۲ کدام است؟", listOf("۱۰", "۱۱", "۱۳"), 1, "یازده پیش از دوازده می‌آید.", topic = "ریاضی"),
         Question("۴ + ۴ چند می‌شود؟", listOf("۶", "۷", "۸"), 2, "چهار به‌علاوه چهار می‌شود هشت.", topic = "ریاضی")
-    ) + QuestionBank.build()
+    ) + QuestionBank.build()).distinctBy { it.title }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("sorena_game", MODE_PRIVATE)
