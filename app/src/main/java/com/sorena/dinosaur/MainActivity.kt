@@ -469,12 +469,32 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         val motionSpeed = when (dinosaur) { "رپتور سایه" -> 1.65f; "تی‌رکس آتشین" -> 0.78f; "تریسراتوپس یخی" -> 0.92f; "آنکیلوسور طلایی" -> 0.62f; else -> 1f }
         val bob = kotlin.math.sin(tick.toDouble()*motionSpeed).toFloat() * when (dinosaur) { "رپتور سایه" -> 8f; "آنکیلوسور طلایی" -> 2.5f; else -> 5f }
         val bossShake = if (impactFrames > 0 && impactSuccess) kotlin.math.sin(impactFrames.toDouble() * 2.4).toFloat() * 5f else 0f
+        // Ground shadow and species-specific idle motion
+        color(Color.argb(65, 20, 28, 30)); canvas.drawOval(185f, 151f, 286f, 166f, p)
+        val breathing = 1f + kotlin.math.sin(tick.toDouble() * 1.35).toFloat() * 0.025f
+        val tailSwing = kotlin.math.sin(tick.toDouble() * motionSpeed * 1.8).toFloat() * when (dinosaur) {
+            "رپتور سایه" -> 19f
+            "آنکیلوسور طلایی" -> 7f
+            else -> 12f
+        }
+        val stepSwing = kotlin.math.sin(tick.toDouble() * motionSpeed * 2.4).toFloat() * 17f
         canvas.save(); canvas.translate(235f + bossShake, 130f+bob)
         if (bossMode) canvas.scale(1.42f, 1.42f)
         if (impactFrames > 0 && impactSuccess) canvas.scale(1f, 0.94f)
+        canvas.scale(breathing, 1f / breathing)
+        if (bossMode) {
+            p.style = Paint.Style.STROKE; p.strokeWidth = 3f
+            p.color = Color.argb(95, 255, 90, 65)
+            canvas.drawCircle(0f, -5f, 53f + kotlin.math.sin(tick.toDouble()*2).toFloat()*4f, p)
+            p.style = Paint.Style.FILL
+        }
         color(when (dinosaur) { "تی‌رکس آتشین" -> Color.rgb(220,82,42); "تریسراتوپس یخی" -> Color.rgb(119,194,220); "رپتور سایه" -> Color.rgb(70,65,105); "آنکیلوسور طلایی" -> Color.rgb(218,169,48); else -> if (bossMode) Color.rgb(153,55,48) else Color.rgb(49,117,67) })
         canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
+        // Tail sways independently from the body
+        canvas.save(); canvas.rotate(tailSwing, -38f, -12f)
+        val tail=android.graphics.Path().apply { moveTo(-38f,-15f); lineTo(-76f,-31f); lineTo(-52f,0f); close() }
+        canvas.drawPath(tail,p); canvas.restore()
         when (dinosaur) {
             "تی‌رکس آتشین" -> { color(Color.rgb(255,177,49)); for (i in 0..3) { val flame=android.graphics.Path().apply { moveTo(-30f+i*16f,-28f); lineTo(-24f+i*16f,-48f-(i%2)*7f); lineTo(-16f+i*16f,-27f); close() }; canvas.drawPath(flame,p) } }
             "تریسراتوپس یخی" -> { color(Color.rgb(220,248,255)); for (i in 0..2) { val horn=android.graphics.Path().apply { moveTo(18f+i*12f,-39f); lineTo(23f+i*12f,-57f); lineTo(28f+i*12f,-37f); close() }; canvas.drawPath(horn,p) } }
@@ -487,8 +507,14 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             val crown = android.graphics.Path().apply { moveTo(5f,-51f); lineTo(9f,-65f); lineTo(20f,-55f); lineTo(29f,-70f); lineTo(38f,-54f); lineTo(47f,-64f); lineTo(48f,-48f); close() }
             canvas.drawPath(crown,p)
         }
-        color(Color.rgb(36,88,54)); canvas.drawRoundRect(-27f,8f,-15f,43f,6f,6f,p); canvas.drawRoundRect(12f,8f,24f,43f,6f,6f,p)
-        val tail=android.graphics.Path().apply { moveTo(-38f,-15f); lineTo(-68f,-30f); lineTo(-52f,0f); close() }; canvas.drawPath(tail,p)
+        // Alternating feet make each dinosaur feel alive
+        color(when (dinosaur) { "تی‌رکس آتشین" -> Color.rgb(135,54,34); "تریسراتوپس یخی" -> Color.rgb(70,139,166); "رپتور سایه" -> Color.rgb(39,35,62); "آنکیلوسور طلایی" -> Color.rgb(150,111,30); else -> Color.rgb(36,88,54) })
+        canvas.save(); canvas.rotate(stepSwing, -20f, 8f); canvas.drawRoundRect(-27f,8f,-15f,43f,6f,6f,p); canvas.restore()
+        canvas.save(); canvas.rotate(-stepSwing, 15f, 8f); canvas.drawRoundRect(12f,8f,24f,43f,6f,6f,p); canvas.restore()
+        // Small jaw and nostril details
+        color(Color.rgb(35,32,30)); canvas.drawCircle(53f,-12f,1.8f,p)
+        p.color = Color.WHITE; p.strokeWidth = 1.4f
+        canvas.drawLine(37f,-5f,54f,-5f,p)
         canvas.restore()
         // young explorer hero (temporary generic design)
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
@@ -513,6 +539,29 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.drawOval(4f,35f-stride*0.18f,16f,43f-stride*0.18f,p)
         canvas.restore()
         // brief feedback burst: hit the dinosaur or shield the explorer
+        // Species signature particles: sparks, icy glints and shadow wisps
+        when (dinosaur) {
+            "تی‌رکس آتشین" -> {
+                color(Color.rgb(255, 145, 55))
+                for (i in 0..4) {
+                    val x = 211f + ((i * 19f + tick * 31f) % 54f)
+                    val y = 93f - ((i * 13f + tick * 27f) % 28f)
+                    canvas.drawCircle(x, y, 2f + (i % 2), p)
+                }
+            }
+            "تریسراتوپس یخی" -> {
+                color(Color.argb(190, 225, 250, 255))
+                for (i in 0..4) {
+                    val x = 205f + ((i * 23f + tick * 17f) % 60f)
+                    val y = 82f + ((i * 11f + tick * 12f) % 42f)
+                    canvas.drawCircle(x, y, 2.2f, p)
+                }
+            }
+            "رپتور سایه" -> {
+                color(Color.argb(55, 30, 25, 55))
+                for (i in 0..2) canvas.drawOval(198f+i*18f, 145f+i*2f, 235f+i*18f, 154f+i*2f, p)
+            }
+        }
         if (impactFrames > 0) {
             val centerX = if (impactSuccess) 235f else 95f
             val centerY = if (impactSuccess) 125f else 100f
