@@ -1051,6 +1051,60 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(glowColor)
         canvas.drawOval(115f, 22f, 270f, 178f, p)
 
+        // Distinct rival creature appears opposite Sorena during boss encounters.
+        if (bossMode) {
+            val enemyBob = kotlin.math.sin(tick.toDouble()*0.9).toFloat()*4f
+            val enemyColor = when (biome) {
+                "دره آتشفشان" -> Color.rgb(174,65,48)
+                "قله یخی", "غار بلورین" -> Color.rgb(80,151,190)
+                "باتلاق مه‌آلود" -> Color.rgb(91,119,76)
+                "بیابان استخوان‌ها" -> Color.rgb(164,117,75)
+                "سرزمین رعد" -> Color.rgb(91,85,139)
+                else -> Color.rgb(130,76,69)
+            }
+            canvas.save()
+            canvas.translate(91f, 132f+enemyBob)
+            canvas.scale(0.88f,0.88f)
+            // Ground shadow and heavy body
+            color(Color.argb(75,10,17,22)); canvas.drawOval(-52f,30f,52f,43f,p)
+            color(enemyColor); canvas.drawOval(-43f,-28f,34f,29f,p)
+            // Long tail and raised neck
+            val enemyTail=android.graphics.Path().apply {
+                moveTo(-38f,-8f); lineTo(-78f,-29f); lineTo(-63f,4f); lineTo(-39f,13f); close()
+            }
+            canvas.drawPath(enemyTail,p)
+            canvas.drawRoundRect(14f,-52f,37f,9f,10f,10f,p)
+            canvas.drawOval(19f,-65f,59f,-29f,p)
+            // Two strong legs
+            color(Color.rgb((Color.red(enemyColor)*0.78f).toInt(),(Color.green(enemyColor)*0.78f).toInt(),(Color.blue(enemyColor)*0.78f).toInt()))
+            canvas.drawRoundRect(-26f,17f,-12f,43f,5f,5f,p)
+            canvas.drawRoundRect(13f,16f,27f,43f,5f,5f,p)
+            canvas.drawRoundRect(-34f,38f,-7f,44f,3f,3f,p)
+            canvas.drawRoundRect(7f,38f,34f,44f,3f,3f,p)
+            // Jagged back plates and crown-like horns
+            color(if (biome == "قله یخی" || biome == "غار بلورین") Color.rgb(199,244,255) else Color.rgb(255,174,83))
+            for (j in 0..4) {
+                val x = -25f+j*13f
+                val spike=android.graphics.Path().apply {
+                    moveTo(x,-19f); lineTo(x+7f,-43f-(j%2)*6f); lineTo(x+14f,-18f); close()
+                }
+                canvas.drawPath(spike,p)
+            }
+            val horn=android.graphics.Path().apply {
+                moveTo(39f,-56f); lineTo(49f,-79f); lineTo(52f,-53f); close()
+            }
+            canvas.drawPath(horn,p)
+            // Fierce eye and mouth
+            color(Color.rgb(255,236,190)); canvas.drawCircle(49f,-51f,5f,p)
+            color(Color.rgb(32,27,29)); canvas.drawCircle(51f,-51f,2.4f,p)
+            p.style=Paint.Style.STROKE; p.strokeWidth=2.4f; p.color=Color.rgb(48,27,27)
+            canvas.drawArc(38f,-43f,62f,-30f,8f,105f,false,p)
+            p.style=Paint.Style.FILL
+            color(Color.rgb(255,220,125))
+            for(j in 0..2) canvas.drawCircle(31f+j*10f,-24f,1.8f,p)
+            canvas.restore()
+        }
+
         // animated dinosaur
         val motionSpeed = when (dinosaur) {
             "رپتور سایه" -> 1.65f
