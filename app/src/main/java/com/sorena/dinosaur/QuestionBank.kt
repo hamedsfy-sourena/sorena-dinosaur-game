@@ -90,16 +90,16 @@ object QuestionBank {
         // تمرین‌های تازه‌ی فارسی پایه اول: ترتیب حروف، کامل‌کردن واژه و جمله‌خوانی
         val alphabet = listOf("آ","ا","ب","پ","ت","ث","ج","چ","ح","خ","د","ذ","ر","ز","ژ","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ک","گ","ل","م","ن","و","ه","ی")
         alphabet.forEachIndexed { index, letter ->
-            if (index < alphabet.lastIndex) {
+            if (index < alphabet.lastIndex - 1) {
                 val next = alphabet[index + 1]
-                val wrong1 = alphabet[(index + 2).coerceAtMost(alphabet.lastIndex)]
-                val wrong2 = alphabet[(index + 3).coerceAtMost(alphabet.lastIndex)]
+                val wrong1 = alphabet[index + 2]
+                val wrong2 = alphabet[index + 3]
                 add("در ترتیب الفبا، بعد از «"+letter+"» کدام حرف می‌آید؟", next, wrong1, wrong2, "بعد از «"+letter+"»، حرف «"+next+"» می‌آید.")
             }
-            if (index > 0) {
+            if (index in 2 until alphabet.lastIndex) {
                 val previous = alphabet[index - 1]
-                val wrong1 = alphabet[(index + 1).coerceAtMost(alphabet.lastIndex)]
-                val wrong2 = alphabet[(index - 2).coerceAtLeast(0)]
+                val wrong1 = alphabet[index + 1]
+                val wrong2 = alphabet[index - 2]
                 add("در ترتیب الفبا، پیش از «"+letter+"» کدام حرف می‌آید؟", previous, wrong1, wrong2, "پیش از «"+letter+"»، حرف «"+previous+"» می‌آید.")
             }
         }
