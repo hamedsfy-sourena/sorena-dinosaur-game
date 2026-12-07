@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         Question("اگر ۳ سیب داشته باشی و ۲ سیب دیگر بگیری، چند سیب داری؟", listOf("۴", "۵", "۶"), 1, "سه به‌علاوه دو می‌شود پنج."),
         Question("عدد قبل از ۱۲ کدام است؟", listOf("۱۰", "۱۱", "۱۳"), 1, "یازده پیش از دوازده می‌آید."),
         Question("۴ + ۴ چند می‌شود؟", listOf("۶", "۷", "۸"), 2, "چهار به‌علاوه چهار می‌شود هشت.")
-    )
+    ) + QuestionBank.build()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         highScore = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("high_score", 0)
@@ -139,7 +139,7 @@ class MainActivity : Activity() {
         root.addView(makeText("🦖🌿", 42f))
         root.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(20, 91, 62)))
         root.addView(makeText("قهرمان دره دایناسورها | بیش از ۱۰۰ مرحله!", 17f))
-        root.addView(makeText("📚 ۶۰ تمرین فارسی + ۱۰ تمرین ریاضی پایه اول", 16f, Color.rgb(20, 91, 62)))
+        root.addView(makeText("📚 صدها تمرین متنوع فارسی و ریاضی پایه اول", 16f, Color.rgb(20, 91, 62)))
         scoreView = makeText("", 19f, Color.rgb(151, 92, 0)); root.addView(scoreView)
         highScoreView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(highScoreView)
         stageView = makeText("", 16f, Color.rgb(92, 75, 35)); root.addView(stageView)
@@ -147,7 +147,7 @@ class MainActivity : Activity() {
         bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
         healthView = makeText("", 20f, Color.rgb(190, 55, 65)); root.addView(healthView)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
-        root.addView(makeText("هر ۱۰ مرحله یک نبرد رئیس؛ با پیشرفت، چالش‌ها سخت‌تر می‌شوند! 👑", 16f))
+        root.addView(makeText("هر ۱۰ سؤال یک مرحله؛ هر ۱۰ مرحله یک نبرد رئیس! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
         answers = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; root.addView(answers)
         feedbackView = makeText("", 17f, Color.rgb(20, 91, 62)); root.addView(feedbackView)
@@ -169,11 +169,11 @@ class MainActivity : Activity() {
         refreshChallengeProgress()
     }
     private fun refreshChallengeProgress() {
-        val done = usedQuestions.size.coerceAtMost(3)
-        challengeProgressView.text = "پیشرفت چالش: " + "🟩".repeat(done) + "⬜".repeat(3 - done) + "  ${done}/۳"
+        val done = usedQuestions.size.coerceAtMost(10)
+        challengeProgressView.text = "پیشرفت چالش: " + "🟩".repeat(done) + "⬜".repeat(10 - done) + "  ${done}/۱۰"
     }
     private fun nextQuestion() {
-        if (usedQuestions.size == 3) {
+        if (usedQuestions.size == 10) {
             usedQuestions.clear()
             answered = 0
             if (level % 10 == 0 && bossHealth > 0) {
