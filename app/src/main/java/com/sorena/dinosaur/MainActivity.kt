@@ -171,8 +171,6 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(16, 45, 37)
         buildScreen()
         initPersianSpeech()
-        updateScore()
-        nextQuestion()
     }
     private fun initPersianSpeech() {
         textToSpeech = android.speech.tts.TextToSpeech(this) { status ->
@@ -250,12 +248,99 @@ class MainActivity : Activity() {
     }
     private fun buildScreen() {
         val d = resources.displayMetrics.density
+        window.statusBarColor = Color.rgb(7, 19, 28)
+        window.navigationBarColor = Color.rgb(7, 19, 28)
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.rgb(7, 19, 28))
+            clipToPadding = false
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding((18*d).toInt(), (22*d).toInt(), (18*d).toInt(), (30*d).toInt())
+        }
+        scroll.addView(root)
+        setContentView(scroll)
+
+        val banner = makePanel(Color.rgb(15, 42, 52))
+        banner.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(14, 54, 65), Color.rgb(22, 38, 48), Color.rgb(40, 45, 37))
+        ).apply {
+            cornerRadius = 28f*d
+            setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(91, 145, 130))
+        }
+        root.addView(banner, LinearLayout.LayoutParams(-1, -2))
+        banner.addView(makeText("دنیای گمشده", 15f, Color.rgb(131, 224, 204)))
+        banner.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(255, 211, 105)))
+        banner.addView(makeText("قهرمان کوچک، مأموریت‌های بزرگ!", 16f, Color.rgb(226, 239, 220)))
+        sceneView = DinoSceneView(this, StageCatalog.get(level).biome, selectedDinosaur)
+        banner.addView(sceneView, LinearLayout.LayoutParams(-1, (245*d).toInt()))
+        banner.addView(makeText("🦖 سفر در سرزمین دایناسورها آغاز می‌شود 🦕", 15f, Color.rgb(255, 220, 145)))
+        gap(root, 18)
+
+        val progress = makePanel(Color.rgb(20, 42, 51))
+        root.addView(progress, LinearLayout.LayoutParams(-1, -2))
+        progress.orientation = LinearLayout.HORIZONTAL
+        progress.gravity = Gravity.CENTER
+        val stageInfo = makeText("مرحله $level", 18f, Color.rgb(255, 213, 112))
+        val coinInfo = makeText("🪙 $coins سکه", 16f, Color.rgb(255, 229, 151))
+        val heartInfo = makeText("❤️ $playerHearts جان", 16f, Color.rgb(255, 160, 160))
+        progress.addView(stageInfo, LinearLayout.LayoutParams(0, -2, 1f))
+        progress.addView(coinInfo, LinearLayout.LayoutParams(0, -2, 1f))
+        progress.addView(heartInfo, LinearLayout.LayoutParams(0, -2, 1f))
+        gap(root, 18)
+
+        val start = Button(this).apply {
+            text = "⚔️  ادامه ماجراجویی"
+            setOnClickListener {
+                buildGameScreen()
+                updateScore()
+                nextQuestion()
+            }
+        }
+        styleGameButton(start, Color.rgb(255, 190, 73), Color.rgb(34, 39, 31))
+        start.textSize = 20f
+        root.addView(start, LinearLayout.LayoutParams(-1, (66*d).toInt()))
+        gap(root, 12)
+
+        val menu = makePanel(Color.rgb(18, 35, 45))
+        root.addView(menu, LinearLayout.LayoutParams(-1, -2))
+        menu.addView(makeText("اردوگاه سورنا", 20f, Color.rgb(132, 213, 239)))
+        val shop = Button(this).apply {
+            text = "🦕  گاراژ دایناسورها"
+            setOnClickListener { showDinosaurShop() }
+        }
+        styleGameButton(shop, Color.rgb(54, 119, 111))
+        menu.addView(shop, LinearLayout.LayoutParams(-1, -2))
+        gap(menu, 9)
+        val medals = Button(this).apply {
+            text = "🏅  گنجینه افتخارات"
+            setOnClickListener { showMedals() }
+        }
+        styleGameButton(medals, Color.rgb(121, 92, 54))
+        menu.addView(medals, LinearLayout.LayoutParams(-1, -2))
+        gap(root, 14)
+        root.addView(makeText("📚 فارسی پایه اول  •  🔢 ریاضی  •  👑 نبرد رئیس‌ها", 14f, Color.rgb(172, 201, 194)))
+        root.addView(makeText("بیش از ۱۰۰ مرحله برای کشف، یادگیری و پیروزی", 13f, Color.rgb(124, 160, 151)))
+    }
+
+    private fun buildGameScreen() {
+        val d = resources.displayMetrics.density
         val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(10,25,24)); clipToPadding = false }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             setPadding((16*d).toInt(),(18*d).toInt(),(16*d).toInt(),(28*d).toInt())
         }
         scroll.addView(root); setContentView(scroll)
+
+        val backHome = Button(this).apply {
+            text = "‹  بازگشت به اردوگاه"
+            setOnClickListener { buildScreen() }
+        }
+        styleGameButton(backHome, Color.rgb(48, 77, 78))
+        root.addView(backHome, LinearLayout.LayoutParams(-1, -2))
+        gap(root, 10)
 
         val hero = makePanel(Color.rgb(18,43,38))
         root.addView(hero, LinearLayout.LayoutParams(-1,-2))
