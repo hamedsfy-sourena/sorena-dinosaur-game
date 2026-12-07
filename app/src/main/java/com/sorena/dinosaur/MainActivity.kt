@@ -1025,10 +1025,24 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         if (impactFrames > 0 && impactSuccess) canvas.scale(1f, 0.94f)
         canvas.scale(breathing, 1f / breathing)
         if (bossMode) {
+            val pulse = kotlin.math.sin(tick.toDouble()*2.0).toFloat()
             p.style = Paint.Style.STROKE; p.strokeWidth = 3f
-            p.color = Color.argb(95, 255, 90, 65)
-            canvas.drawCircle(0f, -5f, 53f + kotlin.math.sin(tick.toDouble()*2).toFloat()*4f, p)
+            p.color = Color.argb(105, 255, 90, 65)
+            canvas.drawCircle(0f, -5f, 53f + pulse*4f, p)
+            p.strokeWidth = 1.5f
+            p.color = Color.argb(75, 255, 202, 105)
+            canvas.drawOval(-61f, 20f, 61f, 39f + pulse*2f, p)
             p.style = Paint.Style.FILL
+            // Rotating embers orbit the boss; icy bosses use bright blue sparks.
+            val aura = if (biome == "قله یخی" || biome == "غار بلورین") Color.rgb(174,235,255) else Color.rgb(255,157,72)
+            color(aura)
+            for (i in 0..7) {
+                val angle = tick*0.075f + i*0.785f
+                val radius = 57f + kotlin.math.sin(tick.toDouble()*0.8+i).toFloat()*4f
+                val sx = kotlin.math.cos(angle.toDouble()).toFloat()*radius
+                val sy = -7f + kotlin.math.sin(angle.toDouble()).toFloat()*radius*0.58f
+                canvas.drawCircle(sx, sy, if (i%2==0) 3.2f else 2f, p)
+            }
         }
         color(when (dinosaur) {
             "تی‌رکس آتشین" -> Color.rgb(220,82,42)
