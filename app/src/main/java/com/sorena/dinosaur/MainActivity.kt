@@ -1007,7 +1007,6 @@ class MainActivity : Activity() {
     }
     private fun showWorldArrival() {
         val info = StageCatalog.get(level)
-        sceneView.showWorldGate(info.biome)
         val d = resources.displayMetrics.density
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1034,7 +1033,10 @@ class MainActivity : Activity() {
         line(info.mission, 16f, Color.WHITE)
         line("نگهبان این سرزمین: ${info.boss}", 15f, Color.rgb(255,180,139), true)
         AlertDialog.Builder(this).setView(panel).setCancelable(false)
-            .setPositiveButton("🚀 شروع ماجراجویی", null).show()
+            .setPositiveButton("🚀 عبور از دروازه") { dialog, _ ->
+                dialog.dismiss()
+                sceneView.showWorldGate(info.biome)
+            }.show()
     }
 
     private fun showWorldTreasureChest() {
@@ -1217,9 +1219,11 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var bossDefeatFrames = 0
     private var gateFrames = 0
     private var gateWorldTitle = "جهان تازه"
+    private var landingFrames = 0
     fun showWorldGate(worldTitle: String) {
         gateWorldTitle = worldTitle
         gateFrames = 112
+        landingFrames = 0
         invalidate()
     }
     fun showSelection() { selectionFrames = 52; invalidate() }
@@ -2099,6 +2103,55 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             }
             p.textAlign = Paint.Align.LEFT
             gateFrames--
+            if (gateFrames == 0) landingFrames = 72
+        }
+
+        // Landing moment after the portal: Sorena touches down in the new biome.
+        if (landingFrames > 0) {
+            val elapsed = (72 - landingFrames).toFloat()
+            val progress = (elapsed / 72f).coerceIn(0f,1f)
+            val alpha = (255f * if (progress < 0.72f) 1f else (1f-progress)/0.28f).toInt().coerceIn(0,255)
+            val ring = 12f + progress*105f
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 4f*(1f-progress)+1f
+            p.color = Color.argb(alpha,255,214,105)
+            canvas.drawOval(180f-ring,185f-ring*0.22f,180f+ring,185f+ring*0.22f,p)
+            p.strokeWidth = 2f
+            p.color = Color.argb((alpha*0.72f).toInt(),116,224,210)
+            canvas.drawOval(180f-ring*0.72f,185f-ring*0.15f,180f+ring*0.72f,185f+ring*0.15f,p)
+            p.style = Paint.Style.FILL
+            for (i in 0..11) {
+                val angle = i*Math.PI/6.0
+                val distance = 15f + progress*75f
+                val x = 180f+kotlin.math.cos(angle).toFloat()*distance
+                val y = 183f+kotlin.math.sin(angle).toFloat()*distance*0.32f
+                color(Color.argb(alpha,255,204,105))
+                canvas.drawCircle(x,y,2.5f+(i%3),p)
+            }
+            val rise = (1f-progress*2.2f).coerceAtLeast(0f)
+            canvas.save()
+            canvas.translate(180f,174f+rise*12f)
+            color(Color.argb(alpha,31,43,48))
+            canvas.drawOval(-13f,18f,13f,23f,p)
+            canvas.drawRoundRect(-10f,-7f,10f,13f,5f,5f,p)
+            canvas.drawCircle(0f,-15f,8f,p)
+            color(Color.argb(alpha,190,67,53))
+            canvas.drawRoundRect(-12f,-5f,12f,0f,3f,3f,p)
+            color(Color.argb(alpha,29,53,75))
+            canvas.drawRoundRect(-9f,-4f,9f,11f,4f,4f,p)
+            color(Color.argb(alpha,205,170,113))
+            canvas.drawLine(-5f,10f,-10f,20f,p)
+            canvas.drawLine(5f,10f,10f,20f,p)
+            canvas.restore()
+            color(Color.argb(alpha,18,35,42))
+            canvas.drawRoundRect(87f,18f,273f,47f,12f,12f,p)
+            p.color = Color.argb(alpha,255,226,145)
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 14f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("سورنا وارد سرزمین شد!",180f,38f,p)
+            p.textAlign = Paint.Align.LEFT
+            landingFrames--
         }
 
         // floating stars
