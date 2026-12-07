@@ -903,6 +903,7 @@ class MainActivity : Activity() {
         if (index == q.correct) {
             playFeedback(true)
             sceneView.showImpact(true)
+            sceneView.showReward()
             streak++
             score++
             correctInStage++
@@ -954,6 +955,8 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var impactFrames = 0
     private var impactSuccess = true
     private var victoryFrames = 0
+    private var rewardFrames = 0
+    fun showReward() { rewardFrames = 42; invalidate() }
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
     fun showVictory() { victoryFrames = 70; invalidate() }
@@ -1492,6 +1495,39 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             }
             p.style = Paint.Style.FILL
             impactFrames--
+        }
+        // Treasure chest reward burst: lid opens and gold coins arc upward.
+        if (rewardFrames > 0) {
+            val elapsed = (42 - rewardFrames).toFloat()
+            val lift = kotlin.math.sin((elapsed / 42f) * Math.PI).toFloat()
+            color(Color.argb((90 + lift*80).toInt(), 255, 202, 65))
+            canvas.drawCircle(178f, 115f, 23f + lift*16f, p)
+            color(Color.rgb(112, 65, 34))
+            canvas.drawRoundRect(157f,108f,199f,139f,6f,6f,p)
+            color(Color.rgb(190, 105, 39))
+            canvas.drawRoundRect(154f,100f,202f,116f,7f,7f,p)
+            color(Color.rgb(255, 205, 72))
+            canvas.drawRect(175f,101f,181f,138f,p)
+            canvas.drawRoundRect(173f,115f,183f,126f,3f,3f,p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+            p.color = Color.rgb(255, 225, 125)
+            canvas.drawArc(154f,91f,202f,116f,180f,180f,false,p)
+            p.style = Paint.Style.FILL
+            for (i in 0..5) {
+                val progress = (elapsed / 42f).coerceIn(0f,1f)
+                val angle = -Math.PI + i * (Math.PI / 5.0)
+                val distance = 10f + progress*43f
+                val x = 178f + kotlin.math.cos(angle).toFloat()*distance
+                val y = 104f + kotlin.math.sin(angle).toFloat()*distance - progress*9f
+                color(Color.rgb(255, 211, 65))
+                canvas.drawCircle(x,y,3.2f,p)
+                color(Color.rgb(255, 244, 173))
+                canvas.drawCircle(x-1f,y-1f,1.1f,p)
+            }
+            p.color = Color.rgb(255, 240, 177); p.textSize = 12f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("گنج سورنا!",151f,157f,p)
+            rewardFrames--
         }
         // Cinematic victory moment: radiant medal banner, confetti and expanding starburst.
         if (victoryFrames > 0) {
