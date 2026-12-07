@@ -321,7 +321,7 @@ class MainActivity : Activity() {
         val questionLimit = questions.size
         if (usedQuestions.size >= questionLimit) usedQuestions.clear()
         val maxDifficulty = when { level < 10 -> 1; level < 30 -> 2; else -> 3 }
-        val preferredTopic = if (kotlin.random.Random.nextInt(100) < 70) "فارسی" else "ریاضی"
+        val preferredTopic = if (usedQuestions.size % 10 in setOf(2, 5, 9)) "ریاضی" else "فارسی"
         var eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
             questions[it].difficulty <= maxDifficulty && it !in usedQuestions && questions[it].topic == preferredTopic
         }
