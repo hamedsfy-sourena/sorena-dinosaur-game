@@ -93,7 +93,7 @@ object QuestionBank {
         // تمرین‌های تازه‌ی فارسی پایه اول: ترتیب حروف، کامل‌کردن واژه و جمله‌خوانی
         val alphabet = listOf("ا","ب","پ","ت","ث","ج","چ","ح","خ","د","ذ","ر","ز","ژ","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ک","گ","ل","م","ن","و","ه","ی")
         alphabet.forEachIndexed { index, letter ->
-            if (index < alphabet.lastIndex - 1) {
+            if (index + 3 <= alphabet.lastIndex) {
                 val next = alphabet[index + 1]
                 val wrong1 = alphabet[index + 2]
                 val wrong2 = alphabet[index + 3]
