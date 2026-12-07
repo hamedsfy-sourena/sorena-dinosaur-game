@@ -550,7 +550,7 @@ class MainActivity : Activity() {
         scoreView.text = "⭐ امتیاز: ${fa(score)}     🏆 مرحله: ${fa(level)}     🔥 زنجیره: ${fa(streak)}"
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
-        sceneView.setStage(stageInfo.biome, level % 10 == 0)
+        sceneView.setStage(stageInfo.biome, level % 10 == 0, stageInfo.boss)
         sceneView.setDinosaur(selectedDinosaur)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
@@ -959,13 +959,23 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var victoryFrames = 0
     private var rewardFrames = 0
     private var selectionFrames = 0
+    private var bossIntroFrames = 0
+    private var bossTitle = "نگهبان باستانی"
     fun showSelection() { selectionFrames = 52; invalidate() }
     fun showReward() { rewardFrames = 42; invalidate() }
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
     fun showVictory() { victoryFrames = 70; invalidate() }
-    fun setStage(value: String, boss: Boolean) {
-        if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
+    fun setStage(value: String, boss: Boolean, title: String = "نگهبان باستانی") {
+        if (biome != value || bossMode != boss) {
+            val enteringBoss = boss && !bossMode
+            biome = value
+            bossMode = boss
+            if (enteringBoss) { bossTitle = title; bossIntroFrames = 64 }
+            invalidate()
+        } else if (boss && bossTitle != title) {
+            bossTitle = title
+        }
     }
     private fun color(value: Int) { p.color = value; p.style = Paint.Style.FILL }
     override fun onDraw(canvas: Canvas) {
@@ -973,6 +983,10 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         val w = width.toFloat(); val h = height.toFloat()
         canvas.save()
         canvas.scale(w / 360f, h / 230f)
+        if (bossIntroFrames > 0) {
+            val shake = kotlin.math.sin(tick.toDouble()*2.8).toFloat() * (bossIntroFrames / 64f) * 3.2f
+            canvas.translate(shake, 0f)
+        }
         val sky = when (biome) {
             "دره آتشفشان" -> Color.rgb(91,67,75)
             "غار بلورین" -> Color.rgb(40,65,91)
@@ -1621,6 +1635,32 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
                 canvas.restore()
             }
             victoryFrames--
+        }
+        // Boss arrival cinematic: short camera shake, warning flash and name reveal.
+        if (bossIntroFrames > 0) {
+            val elapsed = (64 - bossIntroFrames).toFloat()
+            val fade = (bossIntroFrames / 64f).coerceIn(0f,1f)
+            color(Color.argb((70 * fade).toInt(), 30, 8, 15))
+            canvas.drawRect(0f,0f,360f,230f,p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2.5f
+            p.color = Color.argb((210 * fade).toInt(), 255, 91, 67)
+            val ring = 28f + (elapsed % 18f)*1.3f
+            canvas.drawCircle(270f,112f,ring,p)
+            canvas.drawCircle(270f,112f,ring+10f,p)
+            p.style = Paint.Style.FILL
+            color(Color.argb((225 * fade).toInt(), 28, 17, 26))
+            canvas.drawRoundRect(76f,18f,284f,58f,12f,12f,p)
+            p.color = Color.argb((255 * fade).toInt(), 255, 205, 157)
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 12f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("⚠ ورود رئیس مرحله",180f,34f,p)
+            p.textSize = 16f
+            p.color = Color.argb((255 * fade).toInt(), 255, 104, 83)
+            canvas.drawText(bossTitle,180f,51f,p)
+            p.textAlign = Paint.Align.LEFT
+            bossIntroFrames--
         }
         // floating stars
         color(Color.rgb(255,244,170))
