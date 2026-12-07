@@ -26,6 +26,7 @@ class MainActivity : Activity() {
     private var correctInStage = 0
     private var streak = 0
     private var bossHealth = 2
+    private var bossDefeats = 0
     private var playerHearts = 3
     private var toneGenerator: ToneGenerator? = null
     private val usedQuestions = mutableSetOf<Int>()
@@ -137,6 +138,7 @@ class MainActivity : Activity() {
         streak = prefs.getInt("streak", 0)
         playerHearts = prefs.getInt("hearts", 3).coerceIn(1, 3)
         bossHealth = prefs.getInt("boss_health", 2).coerceIn(0, 2)
+        bossDefeats = prefs.getInt("boss_defeats", 0).coerceAtLeast(0)
         answered = prefs.getInt("answered", 0)
         correctInStage = prefs.getInt("correct_in_stage", 0)
         prefs.getStringSet("owned_dinosaurs", setOf("سبز جنگلی"))?.let { ownedDinosaurs.addAll(it) }
@@ -199,7 +201,7 @@ class MainActivity : Activity() {
         refreshChallengeProgress()
         updateAchievements()
         collectionView.text = "🦕 کلکسیون: " + ownedDinosaurs.joinToString("، ")
-        medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۴"
+        medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۴     👑 رئیس‌های شکست‌خورده: $bossDefeats"
         saveProgress()
     }
     private fun saveProgress() {
@@ -211,6 +213,7 @@ class MainActivity : Activity() {
             .putInt("streak", streak)
             .putInt("hearts", playerHearts)
             .putInt("boss_health", bossHealth)
+            .putInt("boss_defeats", bossDefeats)
             .putInt("answered", answered)
             .putInt("correct_in_stage", correctInStage)
             .putStringSet("used_questions", usedQuestions.map { it.toString() }.toSet())
@@ -236,14 +239,14 @@ class MainActivity : Activity() {
         if (score >= 10) earnedMedals.add("شاگرد کوشا")
         if (level >= 5) earnedMedals.add("کاوشگر جنگل")
         if (streak >= 5) earnedMedals.add("زنجیره طلایی")
-        if (level >= 10) earnedMedals.add("شکارچی رئیس‌ها")
+        if (bossDefeats >= 1) earnedMedals.add("شکارچی رئیس‌ها")
     }
     private fun showMedals() {
         val descriptions = listOf(
             "شاگرد کوشا" to "با کسب ۱۰ امتیاز باز می‌شود.",
             "کاوشگر جنگل" to "با رسیدن به مرحله ۵ باز می‌شود.",
             "زنجیره طلایی" to "با ۵ پاسخ درست پیاپی باز می‌شود.",
-            "شکارچی رئیس‌ها" to "با رسیدن به مرحله ۱۰ باز می‌شود."
+            "شکارچی رئیس‌ها" to "با شکست دادن نخستین رئیس باز می‌شود."
         )
         val message = descriptions.joinToString("\n\n") { (name, hint) ->
             (if (name in earnedMedals) "🏅 " else "🔒 ") + name + "\n" + (if (name in earnedMedals) "دریافت شده!" else hint)
@@ -304,12 +307,12 @@ class MainActivity : Activity() {
                 feedbackView.text = "👑 رئیس هنوز شکست نخورده! دو ضربه لازم بود؛ دوباره تلاش کن و پاسخ‌های درست بده!"
             } else {
                 val defeatedBoss = level % 10 == 0
-                if (defeatedBoss) { coins += 50; sceneView.showVictory() }
+                if (defeatedBoss) { bossDefeats++; coins += 50; sceneView.showVictory() }
                 level++
                 bossHealth = 2
                 correctInStage = 0
                 getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).putInt("coins", coins).apply()
-                feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 سه چالش تمام شد؛ مرحله تازه باز شد!"
+                feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 ۱۰ سؤال این مرحله تمام شد؛ مرحله تازه باز شد!"
             }
             updateScore()
         }
