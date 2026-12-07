@@ -320,6 +320,13 @@ class MainActivity : Activity() {
         }
         styleGameButton(medals, Color.rgb(121, 92, 54))
         menu.addView(medals, LinearLayout.LayoutParams(-1, -2))
+        gap(menu, 9)
+        val review = Button(this).apply {
+            text = "📘  دفتر مرور اشتباه‌ها (" + wrongQuestions.size + ")"
+            setOnClickListener { showWrongNotebook() }
+        }
+        styleGameButton(review, Color.rgb(61, 111, 139))
+        menu.addView(review, LinearLayout.LayoutParams(-1, -2))
         gap(root, 14)
         root.addView(makeText("📚 فارسی پایه اول  •  🔢 ریاضی  •  👑 نبرد رئیس‌ها", 14f, Color.rgb(172, 201, 194)))
         root.addView(makeText("بیش از ۱۰۰ مرحله برای کشف، یادگیری و پیروزی", 13f, Color.rgb(124, 160, 151)))
