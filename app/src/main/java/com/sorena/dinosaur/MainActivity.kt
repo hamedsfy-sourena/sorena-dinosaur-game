@@ -845,7 +845,7 @@ class MainActivity : Activity() {
                 feedbackView.text = "👑 رئیس هنوز شکست نخورده! دو ضربه لازم بود؛ دوباره تلاش کن و پاسخ‌های درست بده!"
             } else {
                 val defeatedBoss = level % 10 == 0
-                if (defeatedBoss) { bossDefeats++; coins += 50; sceneView.showVictory() }
+                if (defeatedBoss) { bossDefeats++; coins += 50; sceneView.showBossDefeat() }
                 level++
                 bossHealth = 2
                 correctInStage = 0
@@ -966,6 +966,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var bossTitle = "نگهبان باستانی"
     private var bossHitFrames = 0
     private var bossHealthDisplay = 2
+    private var bossDefeatFrames = 0
     fun showSelection() { selectionFrames = 52; invalidate() }
     fun showBossHit(remainingHealth: Int) {
         bossHealthDisplay = remainingHealth.coerceIn(0,2)
@@ -978,6 +979,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
     fun showVictory() { victoryFrames = 70; invalidate() }
+    fun showBossDefeat() { victoryFrames = 70; bossDefeatFrames = 70; bossHealthDisplay = 0; bossHitFrames = 0; invalidate() }
     fun setStage(value: String, boss: Boolean, title: String = "نگهبان باستانی") {
         if (biome != value || bossMode != boss) {
             val enteringBoss = boss && !bossMode
@@ -1248,8 +1250,10 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
                 else -> Color.rgb(130,76,69)
             }
             canvas.save()
-            canvas.translate(91f + enemyRecoil, 132f+enemyBob)
-            canvas.scale(0.88f,0.88f)
+            val defeatProgress = if (bossDefeatFrames > 0) (70 - bossDefeatFrames) / 70f else 0f
+            canvas.translate(91f + enemyRecoil, 132f+enemyBob + defeatProgress*22f)
+            canvas.rotate(defeatProgress*48f, 0f, 20f)
+            canvas.scale(0.88f*(1f-defeatProgress*0.16f),0.88f*(1f-defeatProgress*0.16f))
             // Ground shadow and heavy body
             color(Color.argb(75,10,17,22)); canvas.drawOval(-52f,30f,52f,43f,p)
             color(enemyColor); canvas.drawOval(-43f,-28f,34f,29f,p)
@@ -1648,6 +1652,46 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
                 canvas.restore()
             }
             victoryFrames--
+        }
+
+        // Boss defeat finale: expanding golden shockwave, falling sparks and reward coins.
+        if (bossDefeatFrames > 0) {
+            val elapsed = (70 - bossDefeatFrames).toFloat()
+            val progress = elapsed / 70f
+            val alpha = (230f * (1f-progress)).toInt().coerceIn(0,230)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 4f - progress*2f
+            p.color = Color.argb(alpha,255,214,92)
+            canvas.drawCircle(178f,132f,18f+progress*100f,p)
+            p.strokeWidth = 1.8f
+            canvas.drawCircle(178f,132f,27f+progress*118f,p)
+            p.style = Paint.Style.FILL
+            for (i in 0..13) {
+                val angle = i*(Math.PI*2/14.0)
+                val distance = 18f + progress*92f
+                val x = 178f + kotlin.math.cos(angle).toFloat()*distance
+                val y = 132f + kotlin.math.sin(angle).toFloat()*distance*0.62f
+                color(Color.argb(alpha,255,190,67))
+                canvas.drawCircle(x,y,2.2f+(i%3),p)
+            }
+            for (i in 0..2) {
+                val t = (progress + i*0.12f).coerceIn(0f,1f)
+                val x = 178f - t*75f + i*9f
+                val y = 117f - kotlin.math.sin(t*Math.PI).toFloat()*48f + i*7f
+                color(Color.argb(alpha,255,204,62))
+                canvas.drawCircle(x,y,5.5f,p)
+                color(Color.argb(alpha,255,245,177))
+                canvas.drawCircle(x-1.5f,y-1.5f,1.8f,p)
+            }
+            color(Color.argb(alpha,24,34,39))
+            canvas.drawRoundRect(102f,14f,254f,43f,11f,11f,p)
+            p.color = Color.argb(alpha,255,232,153)
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 15f
+            p.typeface = Typeface.create("sans-serif-black",Typeface.BOLD)
+            canvas.drawText("رئیس شکست خورد!",178f,34f,p)
+            p.textAlign = Paint.Align.LEFT
+            bossDefeatFrames--
         }
         // Boss arrival cinematic: short camera shake, warning flash and name reveal.
         if (bossIntroFrames > 0) {
