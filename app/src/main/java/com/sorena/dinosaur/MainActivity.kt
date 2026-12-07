@@ -283,7 +283,7 @@ class MainActivity : Activity() {
         val labels = shop.map { (name, detail, price) ->
             if (name in ownedDinosaurs) "✅ $name — آزاد شده" else "🪙 $name — $price سکه | $detail"
         }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("فروشگاه دایناسورها | 🪙 $coins سکه")
+        AlertDialog.Builder(this).setTitle("فروشگاه دایناسورها | 🪙 $coins سکه | ${ownedDinosaurs.size}/۸ آزاد")
             .setItems(labels) { _, which ->
                 val (name, detail, price) = shop[which]
                 if (name in ownedDinosaurs) {
