@@ -23,5 +23,5 @@ android {
 }
 
 dependencies {
-    implementation 'com.github.am3n.PersianTTS:persian-tts:c980f9f'
+    implementation 'com.github.am3n:PersianTTS:c980f9f'
 }
