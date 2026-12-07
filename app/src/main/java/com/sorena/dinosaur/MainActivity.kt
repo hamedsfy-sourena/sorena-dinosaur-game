@@ -694,7 +694,7 @@ class MainActivity : Activity() {
         panel.addView(mood)
         panel.addView(growth)
         panel.addView(stock)
-        val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val choices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         panel.addView(makeText("دوستت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
         panel.addView(choices, LinearLayout.LayoutParams(-1,-2))
         val scene = object : View(this) {
@@ -762,21 +762,48 @@ class MainActivity : Activity() {
             growth.text = "🌱 مرحله رشد: ${names[level-1]}  •  تجربه مراقبت: $xp" +
                 if (level < 5) "  •  تا رشد بعدی: ${next-xp}" else "  •  به اوج رشد رسید!"
         }
-        fun chooseDino(label: String, color: Int) {
-            val b = Button(this).apply { text = label; textSize = 11f; isAllCaps = false }
-            styleGameButton(b, Color.rgb(57,91,82))
+        fun totalCareXp(): Int {
+            val starters = listOf("تی‌رکس","تریسراتوپس","استگوسور")
+            return starters.sumOf { prefs.getInt("care_xp_${it}",0) }
+        }
+        fun chooseDino(label: String, color: Int, unlockAt: Int = 0) {
+            val b = Button(this).apply { textSize = 12f; isAllCaps = false }
+            fun updateLabel() {
+                val unlocked = unlockAt == 0 || prefs.getStringSet("care_unlocked_companions", emptySet())!!.contains(label)
+                b.text = if (unlocked) (if (selectedCareDino == label) "✓ " else "🦕 ") + label else "🔒 $label  •  تجربه لازم: $unlockAt"
+                styleGameButton(b, if (unlocked) Color.rgb(57,91,82) else Color.rgb(65,70,72))
+            }
+            updateLabel()
             b.setOnClickListener {
+                val unlockedSet = prefs.getStringSet("care_unlocked_companions", emptySet())!!.toMutableSet()
+                if (unlockAt > 0 && !unlockedSet.contains(label)) {
+                    val xp = totalCareXp()
+                    if (xp < unlockAt) {
+                        AlertDialog.Builder(this).setMessage("برای آزاد کردن $label هنوز به ${unlockAt-xp} امتیاز تجربه مراقبت دیگر نیاز داری!").setPositiveButton("باشه",null).show()
+                        return@setOnClickListener
+                    }
+                    unlockedSet.add(label)
+                    prefs.edit().putStringSet("care_unlocked_companions",unlockedSet).apply()
+                    AlertDialog.Builder(this).setTitle("🎉 همراه تازه سورنا!").setMessage("$label به جمع دوستانت پیوست.").setPositiveButton("بریم!",null).show()
+                }
                 selectedCareDino = label
                 selectedCareColor = color
                 scene.invalidate()
                 refreshCare()
                 choices.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                updateLabel()
             }
-            choices.addView(b, LinearLayout.LayoutParams(0,(48*resources.displayMetrics.density).toInt(),1f))
+            choices.addView(b, LinearLayout.LayoutParams(-1,(46*resources.displayMetrics.density).toInt()))
+            gap(choices,4)
         }
         chooseDino("تی‌رکس", Color.rgb(212,103,66))
         chooseDino("تریسراتوپس", Color.rgb(105,174,208))
         chooseDino("استگوسور", Color.rgb(90,158,103))
+        chooseDino("آنکیلوسور", Color.rgb(190,151,82),6)
+        chooseDino("براکیوسور", Color.rgb(105,174,142),12)
+        chooseDino("راپتور سایه", Color.rgb(112,104,151),18)
+        chooseDino("پتروسور آسمانی", Color.rgb(103,164,203),24)
+        chooseDino("دایناسور کریستالی", Color.rgb(157,133,205),30)
         refreshCare()
         val shopButton = Button(this).apply { text = "🛍️ فروشگاه خوراکی و اسباب‌بازی" }
         styleGameButton(shopButton, Color.rgb(135,91,48))
