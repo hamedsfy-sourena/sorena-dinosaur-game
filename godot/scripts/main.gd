@@ -23,6 +23,7 @@ class TouchStick:
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(154, 154)
+		size = Vector2(154, 154)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		knob = custom_minimum_size * 0.5
 		queue_redraw()
@@ -283,16 +284,17 @@ func _build_hud() -> void:
 	hud.add_child(status_label)
 
 	var stick := TouchStick.new()
-	stick.position = Vector2(26, -180)
 	stick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	stick.position = Vector2(26, -180)
 	stick.vector_changed.connect(func(value: Vector2) -> void: stick_vector = value)
 	hud.add_child(stick)
 
 	var jump_button := Button.new()
 	jump_button.text = "پرش"
 	jump_button.custom_minimum_size = Vector2(116, 82)
-	jump_button.position = Vector2(-148, -124)
+	jump_button.size = Vector2(116, 82)
 	jump_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	jump_button.position = Vector2(-148, -124)
 	jump_button.add_theme_font_size_override("font_size", 27)
 	jump_button.add_theme_color_override("font_color", Color.WHITE)
 	jump_button.add_theme_stylebox_override("normal", _button_style(Color(0.10, 0.46, 0.72, 0.92)))
