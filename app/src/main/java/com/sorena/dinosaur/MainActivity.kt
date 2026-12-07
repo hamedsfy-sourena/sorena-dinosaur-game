@@ -827,7 +827,7 @@ class MainActivity : Activity() {
                 scene.invalidate()
                 if (newLevel > oldLevel) {
                     mood.text = "🎊 تبریک! ${selectedCareDino} رشد کرد و به مرحله ${newLevel} رسید!"
-                    if (soundEnabled) toneGenerator?.startTone(ToneGenerator.TONE_CELEBRATION,300)
+                    if (soundEnabled) toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK,300)
                 }
                 b.text = "$label  ✓"
                 b.isEnabled = false
