@@ -42,6 +42,8 @@ class MainActivity : Activity() {
     private lateinit var healthView: TextView
     private lateinit var collectionView: TextView
     private lateinit var medalsView: TextView
+    private lateinit var wrongNotebookButton: Button
+    private val wrongQuestions = linkedSetOf<String>()
     private val ownedDinosaurs = mutableSetOf("سبز جنگلی")
     private val earnedMedals = mutableSetOf<String>()
     private var selectedDinosaur = "سبز جنگلی"
@@ -147,6 +149,7 @@ class MainActivity : Activity() {
         correctInStage = prefs.getInt("correct_in_stage", 0)
         prefs.getStringSet("owned_dinosaurs", setOf("سبز جنگلی"))?.let { ownedDinosaurs.addAll(it) }
         prefs.getStringSet("earned_medals", emptySet())?.let { earnedMedals.addAll(it) }
+        prefs.getStringSet("wrong_questions", emptySet())?.let { wrongQuestions.addAll(it) }
         if (bossDefeats == 0) earnedMedals.remove("شکارچی رئیس‌ها")
         selectedDinosaur = prefs.getString("selected_dinosaur", "سبز جنگلی") ?: "سبز جنگلی"
         if (selectedDinosaur !in ownedDinosaurs) selectedDinosaur = "سبز جنگلی"
@@ -237,6 +240,11 @@ class MainActivity : Activity() {
         medalsView = makeText("", 16f, Color.rgb(151, 92, 0)); root.addView(medalsView)
         root.addView(Button(this).apply { text = "🦕 فروشگاه دایناسورها"; textSize = 17f; setOnClickListener { showDinosaurShop() } })
         root.addView(Button(this).apply { text = "🏅 دفتر افتخارات سورنا"; textSize = 17f; setOnClickListener { showMedals() } })
+        wrongNotebookButton = Button(this).apply {
+            textSize = 17f
+            setOnClickListener { showWrongNotebook() }
+        }
+        root.addView(wrongNotebookButton)
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ سؤال یک مرحله؛ هر ۱۰ مرحله یک نبرد رئیس! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
@@ -268,6 +276,7 @@ class MainActivity : Activity() {
         updateAchievements()
         collectionView.text = "🦕 همراه سورنا: $selectedDinosaur\n📚 کلکسیون: " + ownedDinosaurs.joinToString("، ")
         medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۶     👑 رئیس‌های شکست‌خورده: $bossDefeats"
+        wrongNotebookButton.text = "📘 دفتر مرور اشتباه‌ها (${wrongQuestions.size})"
         saveProgress()
     }
     private fun saveProgress() {
@@ -286,6 +295,7 @@ class MainActivity : Activity() {
             .putStringSet("seen_questions", seenQuestions.map { it.toString() }.toSet())
             .putStringSet("owned_dinosaurs", ownedDinosaurs.toSet())
             .putStringSet("earned_medals", earnedMedals.toSet())
+            .putStringSet("wrong_questions", wrongQuestions.toSet())
             .putString("selected_dinosaur", selectedDinosaur)
             .apply()
     }
@@ -312,6 +322,36 @@ class MainActivity : Activity() {
         if (bossDefeats >= 1) earnedMedals.add("شکارچی رئیس‌ها")
         if (ownedDinosaurs.size >= 5) earnedMedals.add("کلکسیونر دایناسورها")
         if (ownedDinosaurs.size >= 8) earnedMedals.add("فرمانروای دایناسورها")
+    }
+    private fun showWrongNotebook() {
+        val entries = wrongQuestions.toList().sortedBy { it.substringBefore("|||") }
+        if (entries.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("دفتر مرور سورنا")
+                .setMessage("هنوز اشتباهی ثبت نشده! 🌟\nبه همین تلاش ادامه بده.")
+                .setPositiveButton("باشه", null).show()
+            return
+        }
+        val labels = entries.mapIndexed { index, entry ->
+            "${index + 1}. ${entry.substringBefore("|||")}"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("📘 دفتر مرور اشتباه‌ها")
+            .setItems(labels) { _, which ->
+                val parts = entries[which].split("|||", limit = 3)
+                val detail = "پرسش: ${parts.getOrElse(0) { "" }}\n\nپاسخ درست: ${parts.getOrElse(1) { "" }}\n\nیاد بگیر: ${parts.getOrElse(2) { "" }}"
+                AlertDialog.Builder(this).setTitle("مرور تمرین")
+                    .setMessage(detail).setPositiveButton("یاد گرفتم!", null).show()
+            }
+            .setNeutralButton("پاک کردن دفتر") { _, _ ->
+                AlertDialog.Builder(this).setTitle("پاک کردن دفتر؟")
+                    .setMessage("همه تمرین‌های ذخیره‌شده پاک شوند؟")
+                    .setNegativeButton("نه", null)
+                    .setPositiveButton("بله، پاک کن") { _, _ ->
+                        wrongQuestions.clear()
+                        updateScore()
+                    }.show()
+            }
+            .setNegativeButton("بستن", null).show()
     }
     private fun showMedals() {
         val descriptions = listOf(
@@ -450,6 +490,7 @@ class MainActivity : Activity() {
             if (score > highScore) highScore = score
             getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
         } else {
+            wrongQuestions.add(listOf(q.title, q.options[q.correct], q.explanation).joinToString("|||"))
             playFeedback(false)
             sceneView.showImpact(false)
             streak = 0
