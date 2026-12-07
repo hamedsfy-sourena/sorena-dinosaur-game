@@ -1687,8 +1687,13 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             else -> "رپتور سایه"
         }
         val encounter = ((kotlin.math.sin(tick.toDouble()*0.38)+1.0)*0.5).toFloat()
-        val habitatX = 34f + encounter*39f
-        val habitatBob = kotlin.math.sin(tick.toDouble()*2.2).toFloat()*(2f+encounter*2f)
+        val habitatX = when (habitatDino) {
+            "رپتور سایه" -> 28f + ((kotlin.math.sin(tick.toDouble()*2.8)+1.0)*0.5).toFloat()*62f
+            "پتروسور آسمانی" -> 38f + encounter*35f
+            else -> 34f + encounter*39f
+        }
+        val habitatBob = kotlin.math.sin(tick.toDouble()*if (habitatDino == "پتروسور آسمانی") 3.8 else 2.2).toFloat()*
+            (if (habitatDino == "پتروسور آسمانی") 7f else 2f+encounter*2f)
         val habitatColor = when (habitatDino) {
             "استگوسور برگ‌تیغ" -> Color.rgb(78,143,78)
             "تی‌رکس آتشین" -> Color.rgb(190,76,45)
@@ -1754,6 +1759,63 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.drawRoundRect(-18f,12f,-11f,27f,3f,3f,p); canvas.restore()
         canvas.save(); canvas.rotate(-habitatStride,7f,12f)
         canvas.drawRoundRect(7f,12f,14f,27f,3f,3f,p); canvas.restore()
+
+        // Signature actions make each local species recognizable at a glance.
+        when (habitatDino) {
+            "پتروسور آسمانی" -> {
+                val flap = kotlin.math.sin(tick.toDouble()*5.5).toFloat()*17f
+                p.style = Paint.Style.STROKE; p.strokeWidth = 3f
+                p.color = Color.rgb(224,211,255)
+                canvas.drawLine(-2f,-8f,-28f,-27f-flap,p)
+                canvas.drawLine(-2f,-8f,26f,-29f+flap,p)
+                p.style = Paint.Style.FILL
+            }
+            "تی‌رکس آتشین" -> {
+                val roar = kotlin.math.sin(tick.toDouble()*1.7).toFloat()
+                if (roar > 0.72f) {
+                    color(Color.rgb(65,25,20))
+                    canvas.drawOval(26f,-12f,39f,-3f-roar*3f,p)
+                    p.style = Paint.Style.STROKE; p.strokeWidth = 1.6f
+                    p.color = Color.argb(150,255,177,83)
+                    canvas.drawCircle(34f,-8f,13f+(roar-0.72f)*20f,p)
+                    p.style = Paint.Style.FILL
+                    color(Color.rgb(255,191,93))
+                    canvas.drawText("!",43f,-28f,p)
+                }
+            }
+            "رپتور سایه" -> {
+                val dash = kotlin.math.sin(tick.toDouble()*2.8).toFloat()
+                p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+                p.color = Color.argb(120,196,190,255)
+                canvas.drawLine(-38f,22f,-49f-dash*7f,22f,p)
+                canvas.drawLine(-31f,28f,-41f-dash*5f,28f,p)
+                p.style = Paint.Style.FILL
+            }
+            "استگوسور برگ‌تیغ" -> {
+                val swing = kotlin.math.sin(tick.toDouble()*2.1).toFloat()*14f
+                p.style = Paint.Style.STROKE; p.strokeWidth = 3f
+                p.color = Color.rgb(228,147,91)
+                canvas.drawLine(-26f,-4f,-47f+swing,-18f,p)
+                p.style = Paint.Style.FILL
+            }
+            "تریسراتوپس یخی" -> {
+                val glint = (kotlin.math.sin(tick.toDouble()*3.2).toFloat()*0.5f+0.5f)
+                color(Color.argb((90+glint*140f).toInt(),230,250,255))
+                canvas.drawCircle(17f,-29f,2f+glint*2f,p)
+            }
+            "براکیوسور غول‌پیکر" -> {
+                val neck = kotlin.math.sin(tick.toDouble()*0.7).toFloat()*5f
+                color(Color.rgb(137,101,70))
+                canvas.drawLine(18f,-17f,22f,-37f+neck,p)
+                canvas.drawCircle(22f,-39f+neck,7f,p)
+            }
+            "آنکیلوسور طلایی" -> {
+                val tail = kotlin.math.sin(tick.toDouble()*2.6).toFloat()*9f
+                color(Color.rgb(245,207,93))
+                canvas.drawCircle(-48f+tail,-7f,7f,p)
+                canvas.drawCircle(-48f+tail,-7f,3f,p)
+            }
+        }
         canvas.restore()
 
         // Friendly encounter: the local dinosaur approaches Sorena, pauses, then
