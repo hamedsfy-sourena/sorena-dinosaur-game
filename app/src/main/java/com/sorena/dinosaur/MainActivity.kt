@@ -16,6 +16,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.SeekBar
+import android.widget.Switch
 
 class MainActivity : Activity() {
     private var score = 0
@@ -29,6 +31,8 @@ class MainActivity : Activity() {
     private var bossDefeats = 0
     private var playerHearts = 3
     private var toneGenerator: ToneGenerator? = null
+    private var soundEnabled = true
+    private var soundVolume = 65
     private var textToSpeech: android.speech.tts.TextToSpeech? = null
     private var speechReady = false
     private lateinit var readQuestionButton: Button
@@ -166,7 +170,9 @@ class MainActivity : Activity() {
                 value.toIntOrNull()?.takeIf { it in questions.indices }?.let { seenQuestions.add(it) }
             }
         }
-        toneGenerator = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 65) }.getOrNull()
+        soundEnabled = prefs.getBoolean("sound_enabled", true)
+        soundVolume = prefs.getInt("sound_volume", 65).coerceIn(0, 100)
+        refreshToneGenerator()
         window.statusBarColor = Color.rgb(16, 45, 37)
         window.navigationBarColor = Color.rgb(16, 45, 37)
         buildScreen()
@@ -505,6 +511,13 @@ class MainActivity : Activity() {
         }
         styleGameButton(review, Color.rgb(61, 111, 139))
         menu.addView(review, LinearLayout.LayoutParams(-1, -2))
+        gap(menu, 9)
+        val settings = Button(this).apply {
+            text = "⚙️  تنظیمات صدا"
+            setOnClickListener { showSoundSettings() }
+        }
+        styleGameButton(settings, Color.rgb(76, 91, 112))
+        menu.addView(settings, LinearLayout.LayoutParams(-1, -2))
         gap(root, 14)
         root.addView(makeText("📚 فارسی پایه اول  •  🔢 ریاضی  •  👑 نبرد رئیس‌ها", 14f, Color.rgb(172, 201, 194)))
         root.addView(makeText("بیش از ۱۰۰ مرحله برای کشف، یادگیری و پیروزی", 13f, Color.rgb(124, 160, 151)))
@@ -646,11 +659,69 @@ class MainActivity : Activity() {
     }
     private fun playFeedback(correct: Boolean) {
         answers.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        toneGenerator?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 130)
+        if (soundEnabled) toneGenerator?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 130)
     }
 
     // Short, gentle electronic cues for discoveries and dinosaur encounters.
     // These are intentionally brief so they never drown out spoken questions.
+    private fun refreshToneGenerator() {
+        toneGenerator?.release()
+        toneGenerator = if (soundEnabled && soundVolume > 0) {
+            runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, soundVolume) }.getOrNull()
+        } else null
+    }
+
+    private fun showSoundSettings() {
+        val d = resources.displayMetrics.density
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((22*d).toInt(), (16*d).toInt(), (22*d).toInt(), (8*d).toInt())
+        }
+        val toggle = Switch(this).apply {
+            text = "فعال بودن صداهای بازی"
+            textSize = 16f
+            isChecked = soundEnabled
+            setTextColor(Color.WHITE)
+        }
+        panel.addView(toggle, LinearLayout.LayoutParams(-1, -2))
+        val volumeLabel = TextView(this).apply {
+            text = "بلندی صدا: $soundVolume٪"
+            textSize = 15f
+            setTextColor(Color.rgb(255, 218, 135))
+            setPadding(0, (14*d).toInt(), 0, (4*d).toInt())
+        }
+        panel.addView(volumeLabel)
+        val volume = SeekBar(this).apply {
+            max = 100
+            progress = soundVolume
+            isEnabled = soundEnabled
+        }
+        panel.addView(volume, LinearLayout.LayoutParams(-1, -2))
+        toggle.setOnCheckedChangeListener { _, checked ->
+            soundEnabled = checked
+            volume.isEnabled = checked
+            refreshToneGenerator()
+            getSharedPreferences("sorena_game", MODE_PRIVATE).edit()
+                .putBoolean("sound_enabled", soundEnabled).apply()
+        }
+        volume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                soundVolume = progress
+                volumeLabel.text = "بلندی صدا: $soundVolume٪"
+            }
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+            override fun onStopTrackingTouch(bar: SeekBar?) {
+                refreshToneGenerator()
+                getSharedPreferences("sorena_game", MODE_PRIVATE).edit()
+                    .putInt("sound_volume", soundVolume).apply()
+                if (soundEnabled && soundVolume > 0) toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
+            }
+        })
+        AlertDialog.Builder(this).setTitle("🎧 تنظیمات صدای سورنا")
+            .setView(panel).setPositiveButton("ذخیره", null).show()
+            .also { it.window?.setBackgroundDrawableResource(android.R.color.background_dark) }
+    }
+
     private fun playBiomeCue(biome: String) {
         val cue = when (biome) {
             "دره آتشفشان" -> ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD
@@ -661,7 +732,7 @@ class MainActivity : Activity() {
             "جزیره گمشده" -> ToneGenerator.TONE_DTMF_4
             else -> ToneGenerator.TONE_PROP_ACK
         }
-        toneGenerator?.startTone(cue, 190)
+        if (soundEnabled) toneGenerator?.startTone(cue, 190)
     }
 
     private fun playDinosaurCue(species: String) {
@@ -672,7 +743,7 @@ class MainActivity : Activity() {
             "تریسراتوپس یخی" -> ToneGenerator.TONE_DTMF_2
             else -> ToneGenerator.TONE_PROP_BEEP
         }
-        toneGenerator?.startTone(cue, 150)
+        if (soundEnabled) toneGenerator?.startTone(cue, 150)
     }
     private fun updateAchievements() {
         if (score >= 10) earnedMedals.add("شاگرد کوشا")
