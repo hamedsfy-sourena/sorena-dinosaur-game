@@ -1686,7 +1686,9 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             "سرزمین رعد" -> "پتروسور آسمانی"
             else -> "رپتور سایه"
         }
-        val habitatBob = kotlin.math.sin(tick.toDouble()*0.8).toFloat()*3f
+        val encounter = ((kotlin.math.sin(tick.toDouble()*0.38)+1.0)*0.5).toFloat()
+        val habitatX = 34f + encounter*39f
+        val habitatBob = kotlin.math.sin(tick.toDouble()*2.2).toFloat()*(2f+encounter*2f)
         val habitatColor = when (habitatDino) {
             "استگوسور برگ‌تیغ" -> Color.rgb(78,143,78)
             "تی‌رکس آتشین" -> Color.rgb(190,76,45)
@@ -1697,7 +1699,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             else -> Color.rgb(76,72,103)
         }
         canvas.save()
-        canvas.translate(38f,174f+habitatBob)
+        canvas.translate(habitatX,174f+habitatBob)
         canvas.scale(0.42f,0.42f)
         color(Color.argb(65,15,24,28)); canvas.drawOval(-40f,22f,42f,31f,p)
         color(habitatColor); canvas.drawOval(-28f,-12f,22f,18f,p)
@@ -1747,9 +1749,31 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(Color.WHITE); canvas.drawCircle(27f,-16f,2.5f,p)
         color(Color.BLACK); canvas.drawCircle(28f,-16f,1.2f,p)
         color(habitatColor)
-        canvas.drawRoundRect(-18f,12f,-11f,27f,3f,3f,p)
-        canvas.drawRoundRect(7f,12f,14f,27f,3f,3f,p)
+        val habitatStride = kotlin.math.sin(tick.toDouble()*3.4).toFloat()*5f
+        canvas.save(); canvas.rotate(habitatStride,-15f,12f)
+        canvas.drawRoundRect(-18f,12f,-11f,27f,3f,3f,p); canvas.restore()
+        canvas.save(); canvas.rotate(-habitatStride,7f,12f)
+        canvas.drawRoundRect(7f,12f,14f,27f,3f,3f,p); canvas.restore()
         canvas.restore()
+
+        // Friendly encounter: the local dinosaur approaches Sorena, pauses, then
+        // trots back into its habitat. A heart bubble appears at the closest point.
+        if (encounter > 0.78f) {
+            val bubbleAlpha = ((encounter-0.78f)/0.22f*230f).toInt().coerceIn(0,230)
+            val pulse = kotlin.math.sin(tick.toDouble()*5.0).toFloat()*1.5f
+            color(Color.argb(bubbleAlpha,255,248,220))
+            canvas.drawRoundRect(habitatX-10f,139f+pulse,habitatX+13f,156f+pulse,7f,7f,p)
+            color(Color.argb(bubbleAlpha,219,83,91))
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 12f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("♥",habitatX+1f,152f+pulse,p)
+            p.textAlign = Paint.Align.LEFT
+        } else if (encounter < 0.18f) {
+            color(Color.argb(150,255,231,165))
+            canvas.drawCircle(habitatX+17f,153f,1.8f,p)
+            canvas.drawCircle(habitatX+24f,148f,1.2f,p)
+        }
 
         // Sorena's young explorer avatar: richer silhouette, layered outfit and lively scarf.
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
