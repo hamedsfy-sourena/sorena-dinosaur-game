@@ -594,6 +594,7 @@ class MainActivity : Activity() {
         )
         val icons = listOf("🦖", "🔥", "❄️", "🌑", "✨", "🌿", "🪽", "🏔️")
         val d = resources.displayMetrics.density
+        lateinit var shopDialog: android.app.AlertDialog
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((16*d).toInt(), (10*d).toInt(), (16*d).toInt(), (12*d).toInt())
@@ -650,6 +651,7 @@ class MainActivity : Activity() {
                     }
                     saveProgress()
                     if (::scoreView.isInitialized) updateScore() else buildScreen()
+                    shopDialog.dismiss()
                     showDinosaurShop()
                 }
             }
@@ -661,11 +663,12 @@ class MainActivity : Activity() {
         }
         scroll.addView(cards)
         panel.addView(scroll, LinearLayout.LayoutParams(-1, (390*d).toInt()))
-        AlertDialog.Builder(this)
+        shopDialog = AlertDialog.Builder(this)
             .setTitle("🦕 گالری و فروشگاه دایناسورها")
             .setView(panel)
             .setNegativeButton("بازگشت به اردوگاه", null)
-            .show()
+            .create()
+        shopDialog.show()
     }
     private fun refreshChallengeProgress() {
         val done = usedQuestions.size.coerceAtMost(10)
