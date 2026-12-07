@@ -147,11 +147,18 @@ class MainActivity : Activity() {
         if (bossDefeats == 0) earnedMedals.remove("شکارچی رئیس‌ها")
         selectedDinosaur = prefs.getString("selected_dinosaur", "سبز جنگلی") ?: "سبز جنگلی"
         if (selectedDinosaur !in ownedDinosaurs) selectedDinosaur = "سبز جنگلی"
-        prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
-            value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
-        }
-        prefs.getStringSet("seen_questions", emptySet())?.forEach { value ->
-            value.toIntOrNull()?.takeIf { it in questions.indices }?.let { seenQuestions.add(it) }
+        val questionBankVersion = prefs.getInt("question_bank_version", 0)
+        if (questionBankVersion != 1) {
+            usedQuestions.clear()
+            seenQuestions.clear()
+            prefs.edit().putInt("question_bank_version", 1).remove("used_questions").remove("seen_questions").apply()
+        } else {
+            prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
+                value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
+            }
+            prefs.getStringSet("seen_questions", emptySet())?.forEach { value ->
+                value.toIntOrNull()?.takeIf { it in questions.indices }?.let { seenQuestions.add(it) }
+            }
         }
         toneGenerator = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 65) }.getOrNull()
         window.statusBarColor = Color.rgb(16, 45, 37)
