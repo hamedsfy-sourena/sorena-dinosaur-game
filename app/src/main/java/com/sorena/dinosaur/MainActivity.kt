@@ -213,7 +213,7 @@ class MainActivity : Activity() {
         refreshChallengeProgress()
         updateAchievements()
         collectionView.text = "🦕 کلکسیون: " + ownedDinosaurs.joinToString("، ")
-        medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۴     👑 رئیس‌های شکست‌خورده: $bossDefeats"
+        medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۵     👑 رئیس‌های شکست‌خورده: $bossDefeats"
         saveProgress()
     }
     private fun saveProgress() {
@@ -253,13 +253,15 @@ class MainActivity : Activity() {
         if (level >= 5) earnedMedals.add("کاوشگر جنگل")
         if (streak >= 5) earnedMedals.add("زنجیره طلایی")
         if (bossDefeats >= 1) earnedMedals.add("شکارچی رئیس‌ها")
+        if (ownedDinosaurs.size >= 5) earnedMedals.add("کلکسیونر دایناسورها")
     }
     private fun showMedals() {
         val descriptions = listOf(
             "شاگرد کوشا" to "با کسب ۱۰ امتیاز باز می‌شود.",
             "کاوشگر جنگل" to "با رسیدن به مرحله ۵ باز می‌شود.",
             "زنجیره طلایی" to "با ۵ پاسخ درست پیاپی باز می‌شود.",
-            "شکارچی رئیس‌ها" to "با شکست دادن نخستین رئیس باز می‌شود."
+            "شکارچی رئیس‌ها" to "با شکست دادن نخستین رئیس باز می‌شود.",
+            "کلکسیونر دایناسورها" to "با آزاد کردن ۵ دایناسور متفاوت باز می‌شود."
         )
         val message = descriptions.joinToString("\n\n") { (name, hint) ->
             (if (name in earnedMedals) "🏅 " else "🔒 ") + name + "\n" + (if (name in earnedMedals) "دریافت شده!" else hint)
