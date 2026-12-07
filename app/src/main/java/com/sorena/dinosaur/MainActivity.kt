@@ -1109,6 +1109,55 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
                 }
             }
         }
+        // Signature animated landmarks make each region visually recognizable.
+        when (biome) {
+            "دره آتشفشان" -> {
+                val flow = (tick * 22f) % 70f
+                color(Color.rgb(255,104,45))
+                p.style = Paint.Style.STROKE; p.strokeWidth = 5f
+                canvas.drawLine(248f,119f,270f,150f,p)
+                canvas.drawLine(270f,150f,302f,174f,p)
+                p.style = Paint.Style.FILL
+                color(Color.rgb(255,194,75))
+                for (i in 0..4) canvas.drawCircle(250f + ((i*17f+flow)%62f), 118f+(i%2)*8f, 2.2f,p)
+            }
+            "جنگل زمردی" -> {
+                color(Color.argb(210,255,231,123))
+                for (i in 0..5) {
+                    val x=24f+((i*57f+tick*13f)%315f)
+                    val y=54f+(i%3)*23f+kotlin.math.sin(tick.toDouble()+i).toFloat()*5f
+                    canvas.drawCircle(x,y,2.2f+(i%2),p)
+                }
+            }
+            "جزیره گمشده" -> {
+                color(Color.argb(130,172,239,231))
+                p.style=Paint.Style.STROKE; p.strokeWidth=2f
+                val wave=(tick*12f)%24f
+                for(i in 0..2) canvas.drawArc(12f+i*112f,132f+wave%9f,74f+i*88f,148f+wave%9f,190f,155f,false,p)
+                p.style=Paint.Style.FILL
+            }
+            "باتلاق مه‌آلود" -> {
+                color(Color.argb(155,164,218,139))
+                for(i in 0..3) {
+                    val x=44f+i*88f+kotlin.math.sin(tick.toDouble()*0.7+i).toFloat()*5f
+                    val y=139f-((tick*9f+i*21f)%34f)
+                    canvas.drawCircle(x,y,2.5f+(i%2),p)
+                }
+            }
+            "قلمرو باستانی" -> {
+                color(Color.argb(150,255,215,120))
+                for(i in 0..2) {
+                    val x=42f+i*116f
+                    val pulse=1.5f+kotlin.math.sin(tick.toDouble()*1.8+i).toFloat()*0.8f
+                    p.style=Paint.Style.STROKE; p.strokeWidth=1.5f
+                    canvas.drawCircle(x+9f,103f,pulse+3f,p)
+                    p.style=Paint.Style.FILL
+                    canvas.drawCircle(x+9f,103f,pulse,p)
+                }
+            }
+            else -> Unit
+        }
+
         if (biome == "باتلاق مه‌آلود") {
             color(Color.argb(65,230,245,220))
             for (i in 0..3) canvas.drawOval(i*92f-20f,75f,i*92f+95f,112f,p)
