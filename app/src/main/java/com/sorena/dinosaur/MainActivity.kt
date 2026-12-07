@@ -1219,7 +1219,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var gateWorldTitle = "جهان تازه"
     fun showWorldGate(worldTitle: String) {
         gateWorldTitle = worldTitle
-        gateFrames = 96
+        gateFrames = 112
         invalidate()
     }
     fun showSelection() { selectionFrames = 52; invalidate() }
@@ -2016,9 +2016,9 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         }
         // Ancient world gate cinematic: glowing portal, sliding stone doors and energy motes.
         if (gateFrames > 0) {
-            val elapsed = (96 - gateFrames).toFloat()
-            val progress = (elapsed / 96f).coerceIn(0f, 1f)
-            val opening = ((progress - 0.18f) / 0.62f).coerceIn(0f, 1f)
+            val elapsed = (112 - gateFrames).toFloat()
+            val progress = (elapsed / 112f).coerceIn(0f, 1f)
+            val opening = ((progress - 0.16f) / 0.48f).coerceIn(0f, 1f)
             val fade = if (progress < 0.82f) 1f else ((1f-progress)/0.18f).coerceIn(0f,1f)
             val pulse = kotlin.math.sin(tick.toDouble()*0.7).toFloat()
             color(Color.argb((92f*fade).toInt(), 5, 15, 25))
@@ -2063,6 +2063,40 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             p.textSize = 12f
             p.color = Color.argb((245f*fade).toInt(),220,245,236)
             canvas.drawText(gateWorldTitle,180f,218f,p)
+            // Sorena's explorer walks forward and disappears into the portal.
+            if (progress > 0.30f && progress < 0.96f) {
+                val approach = ((progress-0.30f)/0.66f).coerceIn(0f,1f)
+                val heroScale = 1f - approach*0.68f
+                val heroY = 177f - approach*52f
+                val heroAlpha = (255f*(1f-approach*0.72f)*fade).toInt().coerceIn(0,255)
+                canvas.save()
+                canvas.translate(180f,heroY)
+                canvas.scale(heroScale,heroScale)
+                color(Color.argb(heroAlpha,31,43,48))
+                canvas.drawOval(-13f,20f,13f,25f,p)
+                canvas.drawRoundRect(-10f,-5f,10f,17f,5f,5f,p)
+                canvas.drawCircle(0f,-13f,8f,p)
+                color(Color.argb(heroAlpha,190,67,53))
+                canvas.drawRoundRect(-12f,-3f,12f,2f,3f,3f,p)
+                color(Color.argb(heroAlpha,29,53,75))
+                canvas.drawRoundRect(-9f,-2f,9f,15f,4f,4f,p)
+                color(Color.argb(heroAlpha,205,170,113))
+                canvas.drawLine(-5f,14f,-10f,23f,p)
+                canvas.drawLine(5f,14f,10f,23f,p)
+                val stride = kotlin.math.sin(tick.toDouble()*2.2).toFloat()*5f
+                canvas.drawLine(-5f,2f,-13f+stride,11f,p)
+                canvas.drawLine(5f,2f,13f-stride,11f,p)
+                canvas.restore()
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = 1.5f
+                p.color = Color.argb((130f*fade*(1f-approach*0.5f)).toInt(),255,205,112)
+                for (i in 0..4) {
+                    val y = 185f + i*7f
+                    canvas.drawLine(125f+i*8f,y,150f+i*4f,y+2f,p)
+                    canvas.drawLine(210f-i*8f,y,190f-i*4f,y+2f,p)
+                }
+                p.style = Paint.Style.FILL
+            }
             p.textAlign = Paint.Align.LEFT
             gateFrames--
         }
