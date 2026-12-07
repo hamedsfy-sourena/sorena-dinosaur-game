@@ -1320,12 +1320,18 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var gateWorldTitle = "جهان تازه"
     private var landingFrames = 0
     private var heroActionFrames = 0
-    private var heroAction = 0 // 1 = jump, 2 = wave
+    private var heroAction = 0 // 1 = jump, 2 = wave, 3 = friendly dinosaur greeting
+    private var dinoFriendFrames = 0
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
             val scaledX = event.x * 360f / width.coerceAtLeast(1)
-            heroAction = if (scaledX < 180f) 1 else 2
+            heroAction = when {
+                scaledX < 120f -> 1
+                scaledX < 240f -> 2
+                else -> 3
+            }
             heroActionFrames = if (heroAction == 1) 34 else 42
+            if (heroAction == 3) dinoFriendFrames = 58
             performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             invalidate()
             return true
@@ -1947,6 +1953,29 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             color(Color.argb(150,255,231,165))
             canvas.drawCircle(habitatX+17f,153f,1.8f,p)
             canvas.drawCircle(habitatX+24f,148f,1.2f,p)
+        }
+
+        // A right-side tap invites the habitat dinosaur to greet Sorena.
+        if (dinoFriendFrames > 0) {
+            val friendProgress = 1f - dinoFriendFrames / 58f
+            val friendPulse = kotlin.math.sin(tick.toDouble()*7.0).toFloat()
+            val alpha = (255f * (1f - friendProgress*0.18f)).toInt().coerceIn(0,255)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2f
+            p.color = Color.argb(alpha,255,224,132)
+            canvas.drawCircle(habitatX+4f,145f,12f+friendProgress*9f+friendPulse*2f,p)
+            p.style = Paint.Style.FILL
+            color(Color.argb(alpha,255,244,204))
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 10f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("سلام دوست من!",habitatX+4f,126f-friendPulse*2f,p)
+            p.textAlign = Paint.Align.LEFT
+            color(Color.argb(alpha,245,190,75))
+            canvas.drawCircle(habitatX-10f,137f,2.2f,p)
+            canvas.drawCircle(habitatX+18f,133f,1.8f,p)
+            dinoFriendFrames--
+            invalidate()
         }
 
         // Sorena's young explorer avatar: richer silhouette, layered outfit and lively scarf.
