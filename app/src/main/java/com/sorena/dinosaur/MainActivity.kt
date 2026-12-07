@@ -638,19 +638,170 @@ class MainActivity : Activity() {
             .setNegativeButton("بستن", null).show()
     }
     private fun showMedals() {
-        val descriptions = listOf(
-            "شاگرد کوشا" to "با کسب ۱۰ امتیاز باز می‌شود.",
-            "کاوشگر جنگل" to "با رسیدن به مرحله ۵ باز می‌شود.",
-            "زنجیره طلایی" to "با ۵ پاسخ درست پیاپی باز می‌شود.",
-            "شکارچی رئیس‌ها" to "با شکست دادن نخستین رئیس باز می‌شود.",
-            "کلکسیونر دایناسورها" to "با آزاد کردن ۵ دایناسور متفاوت باز می‌شود.",
-            "فرمانروای دایناسورها" to "با آزاد کردن هر ۸ گونه دایناسور باز می‌شود."
+        val d = resources.displayMetrics.density
+        val allDinosaurs = listOf(
+            Triple("سبز جنگلی", "🦕", "همراه آغازین"),
+            Triple("تی‌رکس آتشین", "🔥", "نگهبان آتشفشان"),
+            Triple("تریسراتوپس یخی", "❄️", "محافظ یخ‌ها"),
+            Triple("رپتور سایه", "🌑", "شکارچی سریع"),
+            Triple("آنکیلوسور طلایی", "✨", "زره افسانه‌ای"),
+            Triple("استگوسور برگ‌تیغ", "🌿", "نگهبان جنگل"),
+            Triple("پتروسور آسمانی", "🪽", "فرمانروای آسمان"),
+            Triple("براکیوسور غول‌پیکر", "🏔️", "غول آرام")
         )
-        val message = descriptions.joinToString("\n\n") { (name, hint) ->
-            (if (name in earnedMedals) "🏅 " else "🔒 ") + name + "\n" + (if (name in earnedMedals) "دریافت شده!" else hint)
+        val allMedals = listOf(
+            Triple("شاگرد کوشا", "📚", "با کسب ۱۰ امتیاز"),
+            Triple("کاوشگر جنگل", "🌲", "با رسیدن به مرحله ۵"),
+            Triple("زنجیره طلایی", "⚡", "با ۵ پاسخ درست پیاپی"),
+            Triple("شکارچی رئیس‌ها", "👑", "با شکست نخستین رئیس"),
+            Triple("کلکسیونر دایناسورها", "🦖", "با آزاد کردن ۵ دایناسور"),
+            Triple("فرمانروای دایناسورها", "🏆", "با آزاد کردن هر ۸ گونه")
+        )
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.rgb(8, 20, 29))
+            clipToPadding = false
         }
-        AlertDialog.Builder(this).setTitle("دفتر افتخارات سورنا")
-            .setMessage(message).setPositiveButton("عالیه!", null).show()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16*d).toInt(), (16*d).toInt(), (16*d).toInt(), (18*d).toInt())
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(11, 34, 47), Color.rgb(27, 43, 48), Color.rgb(44, 38, 29))
+            ).apply {
+                cornerRadius = 22f*d
+                setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(119, 147, 111))
+            }
+        }
+        scroll.addView(panel)
+        fun heading(label: String) {
+            val title = makeText(label, 18f, Color.rgb(255, 211, 117))
+            title.setPadding(0, (13*d).toInt(), 0, (7*d).toInt())
+            panel.addView(title)
+        }
+        fun statCard(label: String, value: String, color: Int) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding((8*d).toInt(), (10*d).toInt(), (8*d).toInt(), (10*d).toInt())
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.rgb(25, 52, 61))
+                    cornerRadius = 14f*d
+                    setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(76, 116, 117))
+                }
+            }
+            card.addView(makeText(value, 21f, color))
+            card.addView(makeText(label, 12f, Color.rgb(204, 220, 207)))
+            panel.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = (4*d).toInt()
+                marginEnd = (4*d).toInt()
+            })
+        }
+        panel.addView(makeText("🏛️ تالار افتخارات سورنا", 23f, Color.rgb(255, 220, 133)))
+        panel.addView(makeText("هر نشان، یادگاری از یک ماجراجویی بزرگ است!", 13f, Color.rgb(199, 222, 214)))
+        val stats = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        panel.addView(stats, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12*d).toInt() })
+        fun addStat(label: String, value: String, color: Int) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding((5*d).toInt(), (9*d).toInt(), (5*d).toInt(), (9*d).toInt())
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.rgb(25, 52, 61)); cornerRadius = 13f*d
+                    setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(76, 116, 117))
+                }
+            }
+            card.addView(makeText(value, 20f, color))
+            card.addView(makeText(label, 11f, Color.rgb(204,220,207)))
+            stats.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginStart = (3*d).toInt(); marginEnd = (3*d).toInt()
+            })
+        }
+        addStat("دایناسورها", "${ownedDinosaurs.size}/۸", Color.rgb(144,230,177))
+        addStat("مدال‌ها", "${earnedMedals.size}/۶", Color.rgb(255,215,112))
+        addStat("رئیس‌ها", bossDefeats.toString(), Color.rgb(255,153,126))
+        addStat("سکه‌ها", coins.toString(), Color.rgb(255,221,112))
+
+        heading("🦖 کلکسیون دایناسورها")
+        panel.addView(makeText("همراه فعلی سورنا: $selectedDinosaur", 13f, Color.rgb(151,220,202)))
+        val dinoGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        panel.addView(dinoGrid, LinearLayout.LayoutParams(-1, -2))
+        allDinosaurs.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { (name, icon, detail) ->
+                val unlocked = name in ownedDinosaurs
+                val active = name == selectedDinosaur
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding((6*d).toInt(), (9*d).toInt(), (6*d).toInt(), (9*d).toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (active) Color.rgb(65,83,53) else Color.rgb(21,43,53))
+                        cornerRadius = 14f*d
+                        setStroke((if (active) 2*d else 1*d).toInt().coerceAtLeast(1),
+                            if (active) Color.rgb(255,210,103) else Color.rgb(69,102,111))
+                    }
+                }
+                card.addView(makeText(if (unlocked) icon else "🔒", 25f,
+                    if (unlocked) Color.WHITE else Color.rgb(130,145,145)))
+                card.addView(makeText(name, 12f, if (unlocked) Color.WHITE else Color.rgb(151,164,164)))
+                card.addView(makeText(if (active) "⭐ همراه فعلی" else if (unlocked) "✅ آزادشده" else "هنوز کشف نشده", 10f,
+                    if (active) Color.rgb(255,220,127) else if (unlocked) Color.rgb(133,222,166) else Color.rgb(145,157,157)))
+                row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = (4*d).toInt(); marginEnd = (4*d).toInt(); topMargin = (5*d).toInt()
+                })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            dinoGrid.addView(row)
+        }
+
+        heading("🏅 مدال‌ها و نشان‌های قهرمانی")
+        val medalGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        panel.addView(medalGrid, LinearLayout.LayoutParams(-1, -2))
+        allMedals.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { (name, icon, hint) ->
+                val unlocked = name in earnedMedals
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding((7*d).toInt(), (10*d).toInt(), (7*d).toInt(), (10*d).toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (unlocked) Color.rgb(68,58,37) else Color.rgb(25,39,47))
+                        cornerRadius = 14f*d
+                        setStroke((1*d).toInt().coerceAtLeast(1),
+                            if (unlocked) Color.rgb(191,151,73) else Color.rgb(68,88,96))
+                    }
+                }
+                card.addView(makeText(if (unlocked) icon else "🔒", 24f, Color.WHITE))
+                card.addView(makeText(name, 12f, if (unlocked) Color.rgb(255,226,155) else Color.rgb(157,171,171)))
+                card.addView(makeText(if (unlocked) "به دست آمده!" else hint, 10f,
+                    if (unlocked) Color.rgb(153,220,165) else Color.rgb(158,174,174)))
+                row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = (4*d).toInt(); marginEnd = (4*d).toInt(); topMargin = (5*d).toInt()
+                })
+            }
+            medalGrid.addView(row)
+        }
+
+        heading("👑 تالار نبردها و گنج‌ها")
+        val bossPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((12*d).toInt(), (12*d).toInt(), (12*d).toInt(), (12*d).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(48,35,39)); cornerRadius = 15f*d
+                setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(142,83,68))
+            }
+        }
+        bossPanel.addView(makeText("⚔️ رئیس‌های شکست‌خورده: $bossDefeats", 15f, Color.rgb(255,190,144)))
+        bossPanel.addView(makeText("🎁 صندوق‌های گنج فتح‌شده: $bossDefeats", 13f, Color.rgb(255,220,142)))
+        bossPanel.addView(makeText("🪙 موجودی فعلی: $coins سکه", 13f, Color.rgb(255,226,153)))
+        bossPanel.addView(makeText("🗺️ پیشرفت سفر: جهان ${((level-1)/10+1).coerceIn(1,10)} • مرحله $level", 13f, Color.rgb(188,220,212)))
+        panel.addView(bossPanel, LinearLayout.LayoutParams(-1, -2))
+        val dialog = AlertDialog.Builder(this)
+            .setView(scroll)
+            .setPositiveButton("بازگشت به اردوگاه", null)
+            .create()
+        dialog.show()
     }
     private fun showDinosaurShop() {
         val shop = listOf(
