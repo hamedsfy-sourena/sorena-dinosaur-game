@@ -835,6 +835,53 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setView(panel).setCancelable(false)
             .setPositiveButton("🚀 شروع ماجراجویی", null).show()
     }
+
+    private fun showWorldTreasureChest() {
+        val nextDinosaur = listOf(
+            "تی‌رکس آتشین", "تریسراتوپس یخی", "رپتور سایه", "آنکیلوسور طلایی",
+            "استگوسور برگ‌تیغ", "پتروسور آسمانی", "براکیوسور غول‌پیکر"
+        ).firstOrNull { it !in ownedDinosaurs }
+        val choices = arrayOf(
+            "🪙 ۱۰۰ سکه طلایی",
+            if (playerHearts < 3) "❤️ یک جان اضافه" else "🪙 ۶۰ سکه (جان‌ها کامل‌اند)",
+            if (nextDinosaur != null) "🦖 آزادسازی رایگان $nextDinosaur" else "✨ ۱۵۰ سکه افسانه‌ای (کلکسیون کامل)"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("🎁 صندوق گنج جهان باز شد!")
+            .setMessage("رئیس این سرزمین شکست خورد! سورنا می‌تواند یکی از سه جایزه را انتخاب کند:")
+            .setItems(choices) { _, which ->
+                val rewardText = when (which) {
+                    0 -> { coins += 100; "۱۰۰ سکه طلایی به کیف پول سورنا اضافه شد!" }
+                    1 -> {
+                        if (playerHearts < 3) { playerHearts++; "یک جان اضافه برای سورنا!" }
+                        else { coins += 60; "۶۰ سکه جایزه گرفتی؛ جان‌ها از قبل کامل بودند!" }
+                    }
+                    else -> {
+                        if (nextDinosaur != null) {
+                            ownedDinosaurs.add(nextDinosaur)
+                            selectedDinosaur = nextDinosaur
+                            sceneView.setDinosaur(nextDinosaur)
+                            sceneView.showSelection()
+                            "دایناسور تازه $nextDinosaur به کلکسیون سورنا پیوست!"
+                        } else {
+                            coins += 150
+                            "۱۵۰ سکه افسانه‌ای برای کلکسیون کامل!"
+                        }
+                    }
+                }
+                sceneView.showReward()
+                updateScore()
+                AlertDialog.Builder(this)
+                    .setTitle("🏆 جایزه سورنا")
+                    .setMessage(rewardText)
+                    .setPositiveButton("🚀 کشف جهان بعدی") { _, _ -> showWorldArrival() }
+                    .setCancelable(false)
+                    .show()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
     private fun nextQuestion() {
         if (usedQuestions.size == 10) {
             usedQuestions.clear()
@@ -851,7 +898,7 @@ class MainActivity : Activity() {
                 correctInStage = 0
                 getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).putInt("coins", coins).apply()
                 feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 ۱۰ سؤال این مرحله تمام شد؛ مرحله تازه باز شد!"
-                if (level > 1 && level % 10 == 1) showWorldArrival()
+                if (defeatedBoss) showWorldTreasureChest()
             }
             updateScore()
         }
