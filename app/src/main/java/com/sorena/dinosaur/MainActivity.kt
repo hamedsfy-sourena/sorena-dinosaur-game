@@ -463,7 +463,10 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             "قله یخی" -> Color.rgb(205,231,236)
             "باتلاق مه‌آلود" -> Color.rgb(67,103,78)
             "بیابان استخوان‌ها" -> Color.rgb(177,132,76)
+            "دشت فسیل‌ها" -> Color.rgb(174,151,108)
+            "جزیره گمشده" -> Color.rgb(64,139,112)
             "سرزمین رعد" -> Color.rgb(61,76,82)
+            "قلمرو باستانی" -> Color.rgb(103,99,91)
             else -> Color.rgb(64,126,91)
         }
         color(ground); canvas.drawOval(-35f,118f,230f,260f,p); canvas.drawOval(115f,130f,405f,265f,p)
@@ -482,6 +485,44 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             }
             "بیابان استخوان‌ها" -> {
                 color(Color.rgb(239,218,174)); canvas.drawOval(35f,105f,88f,121f,p); canvas.drawOval(285f,112f,345f,128f,p)
+            }
+            "دشت فسیل‌ها" -> {
+                color(Color.rgb(220,205,166))
+                canvas.drawOval(35f,83f,82f,96f,p)
+                canvas.drawCircle(39f,89f,8f,p); canvas.drawCircle(78f,89f,8f,p)
+                color(Color.rgb(127,111,82))
+                canvas.drawRoundRect(260f,91f,330f,101f,5f,5f,p)
+                canvas.drawCircle(260f,96f,8f,p); canvas.drawCircle(330f,96f,8f,p)
+            }
+            "جزیره گمشده" -> {
+                color(Color.rgb(51,145,164)); canvas.drawOval(0f,120f,360f,190f,p)
+                color(Color.rgb(112,78,49))
+                canvas.drawRoundRect(62f,57f,72f,145f,5f,5f,p)
+                val palm = android.graphics.Path().apply { moveTo(67f,62f); lineTo(31f,43f); lineTo(58f,53f); lineTo(54f,25f); lineTo(70f,51f); lineTo(93f,29f); lineTo(78f,58f); lineTo(111f,54f); lineTo(76f,68f); close() }
+                color(Color.rgb(38,112,69)); canvas.drawPath(palm,p)
+                color(Color.rgb(112,78,49)); canvas.drawRoundRect(294f,71f,302f,145f,4f,4f,p)
+                canvas.drawCircle(298f,67f,21f,p)
+                color(Color.rgb(43,128,73)); canvas.drawCircle(283f,60f,14f,p); canvas.drawCircle(311f,57f,15f,p)
+            }
+            "سرزمین رعد" -> {
+                color(Color.rgb(52,61,83))
+                canvas.drawOval(28f,34f,124f,78f,p); canvas.drawOval(77f,22f,170f,77f,p); canvas.drawOval(126f,37f,210f,79f,p)
+                color(Color.rgb(255,220,91))
+                val bolt = android.graphics.Path().apply { moveTo(151f,70f); lineTo(132f,105f); lineTo(151f,101f); lineTo(139f,132f); lineTo(178f,88f); lineTo(158f,94f); close() }
+                canvas.drawPath(bolt,p)
+                p.color = Color.argb(160,220,235,255); p.style = Paint.Style.STROKE; p.strokeWidth = 2f
+                canvas.drawLine(248f,42f,235f,63f,p); canvas.drawLine(235f,63f,246f,59f,p); p.style = Paint.Style.FILL
+            }
+            "قلمرو باستانی" -> {
+                color(Color.rgb(139,126,105))
+                for (i in 0..2) {
+                    val x = 35f + i*116f
+                    canvas.drawRoundRect(x,62f,x+19f,145f,4f,4f,p)
+                    canvas.drawRect(x-5f,58f,x+24f,66f,p)
+                    canvas.drawRect(x-5f,140f,x+24f,148f,p)
+                }
+                color(Color.rgb(185,163,125))
+                canvas.drawRect(25f,54f,280f,62f,p)
             }
             else -> {
                 color(Color.rgb(105,75,73)); val mountain=android.graphics.Path().apply { moveTo(210f,145f); lineTo(270f,45f); lineTo(330f,145f); close() }; canvas.drawPath(mountain,p)
