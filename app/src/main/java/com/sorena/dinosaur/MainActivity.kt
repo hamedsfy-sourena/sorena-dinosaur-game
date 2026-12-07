@@ -289,6 +289,64 @@ class MainActivity : Activity() {
         progress.addView(stageInfo, LinearLayout.LayoutParams(0, -2, 1f))
         progress.addView(coinInfo, LinearLayout.LayoutParams(0, -2, 1f))
         progress.addView(heartInfo, LinearLayout.LayoutParams(0, -2, 1f))
+
+        // Ten-world route map for the 100+ stage adventure.
+        val routePanel = makePanel(Color.rgb(13, 35, 48))
+        routePanel.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(13, 42, 59), Color.rgb(25, 49, 56))
+        ).apply {
+            cornerRadius = 22f * d
+            setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(72, 132, 145))
+        }
+        root.addView(routePanel, LinearLayout.LayoutParams(-1, -2))
+        val worldIndex = ((level - 1) / 10).coerceIn(0, 9)
+        val persianDigits = "۰۱۲۳۴۵۶۷۸۹"
+        fun faNumber(value: Int) = value.toString().map { persianDigits[it.digitToInt()] }.joinToString("")
+        routePanel.addView(makeText("🗺️ نقشه سفر سورنا", 19f, Color.rgb(130, 220, 235)))
+        routePanel.addView(makeText("جهان ${faNumber(worldIndex + 1)} از ۱۰  •  مرحله ${faNumber(level)} از ۱۰۰+", 14f, Color.rgb(224, 236, 220)))
+        val routeScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        val routeNodes = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((5*d).toInt(), (12*d).toInt(), (5*d).toInt(), (8*d).toInt())
+        }
+        for (i in 0..9) {
+            val node = TextView(this).apply {
+                text = if (i < worldIndex) "✓" else faNumber(i + 1)
+                textSize = if (i == worldIndex) 17f else 14f
+                gravity = Gravity.CENTER
+                setTextColor(if (i <= worldIndex) Color.rgb(14, 34, 38) else Color.rgb(185, 204, 207))
+                typeface = Typeface.create("sans-serif-rounded", Typeface.BOLD)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(when {
+                        i < worldIndex -> Color.rgb(111, 213, 158)
+                        i == worldIndex -> Color.rgb(255, 202, 91)
+                        else -> Color.rgb(43, 69, 78)
+                    })
+                    setStroke((if (i == worldIndex) 3*d else 1*d).toInt().coerceAtLeast(1),
+                        if (i == worldIndex) Color.rgb(255, 236, 167) else Color.rgb(93, 133, 139))
+                }
+            }
+            val nodeSize = (if (i == worldIndex) 43*d else 35*d).toInt()
+            routeNodes.addView(node, LinearLayout.LayoutParams(nodeSize, nodeSize).apply {
+                marginStart = (3*d).toInt()
+                marginEnd = (3*d).toInt()
+            })
+            if (i < 9) {
+                val connector = View(this).apply {
+                    setBackgroundColor(if (i < worldIndex) Color.rgb(111, 213, 158) else Color.rgb(65, 91, 98))
+                }
+                routeNodes.addView(connector, LinearLayout.LayoutParams((13*d).toInt(), (3*d).toInt()))
+            }
+        }
+        routeScroll.addView(routeNodes)
+        routePanel.addView(routeScroll, LinearLayout.LayoutParams(-1, (65*d).toInt()))
+        routePanel.addView(makeText("هر ۱۰ مرحله، یک سرزمین تازه و نبرد با رئیس آن!", 13f, Color.rgb(255, 210, 125)))
         gap(root, 18)
 
         val start = Button(this).apply {
