@@ -1,6 +1,5 @@
 package com.sorena.dinosaur
 
-import ir.am3n.persian.tts.PersianTextToSpeech
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
@@ -36,7 +35,6 @@ class MainActivity : Activity() {
     private var toneGenerator: ToneGenerator? = null
     private var soundEnabled = true
     private var soundVolume = 65
-    private var textToSpeech: PersianTextToSpeech? = null
     private var speechReady = false
     private lateinit var readQuestionButton: Button
     private val usedQuestions = mutableSetOf<Int>()
@@ -181,46 +179,18 @@ class MainActivity : Activity() {
         buildScreen()
         initPersianSpeech()
     }
+    // Lightweight graphics-only sample: built-in speech model is omitted to keep APK small.
     private fun initPersianSpeech() {
+        speechReady = false
         if (::readQuestionButton.isInitialized) {
-            readQuestionButton.text = "⏳ آماده‌سازی صدای فارسی..."
+            readQuestionButton.text = "🔇 صدا در نسخه نمونه غیرفعال است"
             readQuestionButton.isEnabled = false
-        }
-        textToSpeech = PersianTextToSpeech(this) { status ->
-            runOnUiThread {
-                speechReady = status == PersianTextToSpeech.SUCCESS
-                if (speechReady) textToSpeech?.setSpeechRate(0.82f)
-                if (::readQuestionButton.isInitialized) {
-                    readQuestionButton.text = if (speechReady) "🔊 خواندن سؤال با صدای فارسی" else "⚠️ آماده‌سازی صدای فارسی ناموفق بود"
-                    readQuestionButton.isEnabled = speechReady
-                }
-                if (!speechReady && ::feedbackView.isInitialized) {
-                    feedbackView.text = "صدای فارسی داخلی آماده نشد. بازی را یک‌بار ببند و دوباره باز کن."
-                }
-            }
         }
     }
     private fun speakCurrentQuestion() {
-        val q = current ?: return
-        if (!speechReady) {
-            feedbackView.text = "صدای فارسی هنوز در حال آماده‌سازی است؛ چند لحظه دیگر دوباره امتحان کن."
-            return
+        if (::feedbackView.isInitialized) {
+            feedbackView.text = "این نسخه فقط برای آزمایش گرافیک ساخته شده است."
         }
-        val labels = listOf("گزینه یک", "گزینه دو", "گزینه سه", "گزینه چهار")
-        val spoken = buildString {
-            append(q.title)
-            q.options.forEachIndexed { index, option ->
-                append(". ")
-                append(labels.getOrElse(index) { "گزینه بعدی" })
-                append(": ")
-                append(option)
-            }
-        }
-        val params = android.os.Bundle().apply {
-            putInt(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
-            putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
-        }
-        textToSpeech?.speak(spoken, PersianTextToSpeech.QUEUE_FLUSH, params, "sorena-question")
     }
     private fun makeText(value: String, size: Float, color: Int = Color.rgb(235, 244, 232)) =
         TextView(this).apply {
@@ -598,7 +568,7 @@ class MainActivity : Activity() {
         mission.addView(makeText("⚔️ مأموریت آموزشی",21f,Color.rgb(255,205,91)))
         mission.addView(makeText("هر پاسخ درست، یک قدم به گنجینه نزدیک‌ترت می‌کند!",14f,Color.rgb(190,218,220)))
         questionView=makeText("",21f,Color.WHITE); mission.addView(questionView)
-        readQuestionButton=Button(this).apply { text=if (speechReady) "🔊 خواندن سؤال با صدای فارسی" else "⏳ آماده‌سازی صدای فارسی..."; isEnabled=speechReady; setOnClickListener { speakCurrentQuestion() } }
+        readQuestionButton=Button(this).apply { text="🔇 نسخه آزمایشی گرافیک"; isEnabled=false; setOnClickListener { speakCurrentQuestion() } }
         styleGameButton(readQuestionButton,Color.rgb(91,158,205),Color.WHITE)
         mission.addView(readQuestionButton,LinearLayout.LayoutParams(-1,-2))
         answers=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(0,(8*d).toInt(),0,0) }
@@ -659,8 +629,6 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         toneGenerator?.release()
         toneGenerator = null
-        textToSpeech?.shutdown()
-        textToSpeech = null
         super.onDestroy()
     }
     private fun playFeedback(correct: Boolean) {
