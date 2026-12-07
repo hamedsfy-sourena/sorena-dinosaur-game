@@ -816,9 +816,47 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             "قلمرو باستانی" -> Color.rgb(116,100,133)
             else -> Color.rgb(113,190,196)
         }
-        color(sky); canvas.drawRoundRect(0f,0f,360f,230f,26f,26f,p)
+        // Rich vertical sky gradient gives every biome a more cinematic atmosphere.
+        val skyBottom = when (biome) {
+            "دره آتشفشان" -> Color.rgb(39, 31, 48)
+            "غار بلورین" -> Color.rgb(17, 34, 65)
+            "قله یخی" -> Color.rgb(83, 151, 185)
+            "باتلاق مه‌آلود" -> Color.rgb(42, 78, 76)
+            "بیابان استخوان‌ها" -> Color.rgb(143, 91, 67)
+            "سرزمین رعد" -> Color.rgb(27, 35, 65)
+            "قلمرو باستانی" -> Color.rgb(67, 51, 91)
+            else -> Color.rgb(35, 103, 105)
+        }
+        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 230f, sky, skyBottom, android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(0f,0f,360f,230f,26f,26f,p)
+        p.shader = null
+        // Soft rays and a halo make the light source visible without heavy image assets.
+        val lightX = if (biome == "دره آتشفشان") 270f else 300f
+        val lightColor = when (biome) {
+            "دره آتشفشان" -> Color.argb(55, 255, 104, 49)
+            "قله یخی", "غار بلورین" -> Color.argb(70, 203, 240, 255)
+            "سرزمین رعد" -> Color.argb(45, 154, 174, 255)
+            else -> Color.argb(58, 255, 225, 151)
+        }
+        color(lightColor)
+        canvas.drawCircle(lightX, 42f, 49f + kotlin.math.sin(tick.toDouble()*0.7).toFloat()*3f, p)
         color(if (biome == "قله یخی" || biome == "غار بلورین") Color.rgb(224,244,255) else Color.rgb(247,205,105))
-        canvas.drawCircle(300f,42f,23f,p)
+        canvas.drawCircle(lightX,42f,23f,p)
+        // Moving atmospheric motes differ by world: embers, snow, spores or ancient dust.
+        val moteColor = when (biome) {
+            "دره آتشفشان" -> Color.rgb(255, 137, 65)
+            "قله یخی", "غار بلورین" -> Color.rgb(225, 249, 255)
+            "باتلاق مه‌آلود", "جنگل زمردی" -> Color.rgb(184, 232, 150)
+            "سرزمین رعد" -> Color.rgb(191, 205, 255)
+            else -> Color.rgb(255, 225, 167)
+        }
+        color(Color.argb(175, Color.red(moteColor), Color.green(moteColor), Color.blue(moteColor)))
+        for (i in 0..13) {
+            val x = (i * 31f + tick * (if (biome == "دره آتشفشان") 18f else 8f)) % 370f
+            val y = 18f + ((i * 29f + tick * (if (biome == "قله یخی") 21f else 7f)) % 125f)
+            val radius = if (i % 4 == 0) 2.4f else 1.3f
+            canvas.drawCircle(x, y, radius, p)
+        }
 
         // Layered distant scenery adds depth to each world without heavy bitmap assets.
         color(Color.argb(75, 20, 42, 48))
