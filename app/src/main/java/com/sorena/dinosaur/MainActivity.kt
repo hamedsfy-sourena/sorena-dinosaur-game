@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var medalsView: TextView
     private val ownedDinosaurs = mutableSetOf("سبز جنگلی")
     private val earnedMedals = mutableSetOf<String>()
+    private var selectedDinosaur = "سبز جنگلی"
     private lateinit var sceneView: DinoSceneView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
@@ -140,6 +141,8 @@ class MainActivity : Activity() {
         correctInStage = prefs.getInt("correct_in_stage", 0)
         prefs.getStringSet("owned_dinosaurs", setOf("سبز جنگلی"))?.let { ownedDinosaurs.addAll(it) }
         prefs.getStringSet("earned_medals", emptySet())?.let { earnedMedals.addAll(it) }
+        selectedDinosaur = prefs.getString("selected_dinosaur", "سبز جنگلی") ?: "سبز جنگلی"
+        if (selectedDinosaur !in ownedDinosaurs) selectedDinosaur = "سبز جنگلی"
         prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
             value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
         }
@@ -156,7 +159,7 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(20, 24, 20, 28); setBackgroundColor(Color.rgb(239, 248, 226)) }
         scroll.addView(root); setContentView(scroll)
-        sceneView = DinoSceneView(this, StageCatalog.get(level).biome)
+        sceneView = DinoSceneView(this, StageCatalog.get(level).biome, selectedDinosaur)
         root.addView(sceneView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230))
         root.addView(makeText("🦖🌿", 42f))
         root.addView(makeText("ماجراجویی سورنا", 30f, Color.rgb(20, 91, 62)))
@@ -188,6 +191,7 @@ class MainActivity : Activity() {
         highScoreView.text = "🥇 بهترین امتیاز: ${fa(highScore)}     🪙 سکه: ${fa(coins)}"
         val stageInfo = StageCatalog.get(level)
         sceneView.setStage(stageInfo.biome, level % 10 == 0)
+        sceneView.setDinosaur(selectedDinosaur)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
@@ -212,6 +216,7 @@ class MainActivity : Activity() {
             .putStringSet("used_questions", usedQuestions.map { it.toString() }.toSet())
             .putStringSet("owned_dinosaurs", ownedDinosaurs.toSet())
             .putStringSet("earned_medals", earnedMedals.toSet())
+            .putString("selected_dinosaur", selectedDinosaur)
             .apply()
     }
     override fun onPause() {
@@ -261,8 +266,10 @@ class MainActivity : Activity() {
             .setItems(labels) { _, which ->
                 val (name, detail, price) = shop[which]
                 if (name in ownedDinosaurs) {
-                    AlertDialog.Builder(this).setMessage("$name از قبل در کلکسیون سورناست! 🦕")
-                        .setPositiveButton("باشه", null).show()
+                    AlertDialog.Builder(this).setTitle("انتخاب $name؟")
+                        .setMessage("این دایناسور همراه سورنا در صحنه بازی نمایش داده شود؟")
+                        .setNegativeButton("نه فعلاً", null)
+                        .setPositiveButton("انتخابش کن! 🦖") { _, _ -> selectedDinosaur = name; saveProgress(); sceneView.setDinosaur(name); updateScore() }.show()
                 } else if (coins < price) {
                     AlertDialog.Builder(this).setMessage("برای خرید $name به $price سکه نیاز داری.\nبا پاسخ‌های درست سکه جمع کن!")
                         .setPositiveButton("ادامه بازی", null).show()
@@ -273,7 +280,9 @@ class MainActivity : Activity() {
                         .setPositiveButton("بخر! 🪙") { _, _ ->
                             coins -= price
                             ownedDinosaurs.add(name)
+                            selectedDinosaur = name
                             saveProgress()
+                            sceneView.setDinosaur(name)
                             updateScore()
                             AlertDialog.Builder(this).setMessage("تبریک! $name به کلکسیون سورنا اضافه شد! 🎉")
                                 .setPositiveButton("هورا!", null).show()
@@ -376,15 +385,17 @@ class MainActivity : Activity() {
 
 /** Animated hand-drawn adventure scene. Sorena's personalized face will replace
  * the temporary hero design after the family photo is supplied. */
-private class DinoSceneView(context: android.content.Context, initialBiome: String) : View(context) {
+private class DinoSceneView(context: android.content.Context, initialBiome: String, initialDinosaur: String) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var tick = 0f
     private var biome: String = initialBiome
+    private var dinosaur: String = initialDinosaur
     private var bossMode = false
     private var impactFrames = 0
     private var impactSuccess = true
     private var victoryFrames = 0
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
+    fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
     fun showVictory() { victoryFrames = 42; invalidate() }
     fun setStage(value: String, boss: Boolean) {
         if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
@@ -451,14 +462,21 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             for (i in 0..9) { val x=(i*37f+tick*13f)%350f; val y=(i*23f+tick*8f)%150f; canvas.drawCircle(x,y,1.8f,p) }
         }
         // animated dinosaur
-        val bob = kotlin.math.sin(tick.toDouble()).toFloat()*5f
+        val motionSpeed = when (dinosaur) { "رپتور سایه" -> 1.65f; "تی‌رکس آتشین" -> 0.78f; "تریسراتوپس یخی" -> 0.92f; "آنکیلوسور طلایی" -> 0.62f; else -> 1f }
+        val bob = kotlin.math.sin(tick.toDouble()*motionSpeed).toFloat() * when (dinosaur) { "رپتور سایه" -> 8f; "آنکیلوسور طلایی" -> 2.5f; else -> 5f }
         val bossShake = if (impactFrames > 0 && impactSuccess) kotlin.math.sin(impactFrames.toDouble() * 2.4).toFloat() * 5f else 0f
         canvas.save(); canvas.translate(235f + bossShake, 130f+bob)
         if (bossMode) canvas.scale(1.42f, 1.42f)
         if (impactFrames > 0 && impactSuccess) canvas.scale(1f, 0.94f)
-        color(if (bossMode) Color.rgb(153, 55, 48) else if (biome == "قله یخی") Color.rgb(104, 160, 183) else Color.rgb(49,117,67))
+        color(when (dinosaur) { "تی‌رکس آتشین" -> Color.rgb(220,82,42); "تریسراتوپس یخی" -> Color.rgb(119,194,220); "رپتور سایه" -> Color.rgb(70,65,105); "آنکیلوسور طلایی" -> Color.rgb(218,169,48); else -> if (bossMode) Color.rgb(153,55,48) else Color.rgb(49,117,67) })
         canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
+        when (dinosaur) {
+            "تی‌رکس آتشین" -> { color(Color.rgb(255,177,49)); for (i in 0..3) { val flame=android.graphics.Path().apply { moveTo(-30f+i*16f,-28f); lineTo(-24f+i*16f,-48f-(i%2)*7f); lineTo(-16f+i*16f,-27f); close() }; canvas.drawPath(flame,p) } }
+            "تریسراتوپس یخی" -> { color(Color.rgb(220,248,255)); for (i in 0..2) { val horn=android.graphics.Path().apply { moveTo(18f+i*12f,-39f); lineTo(23f+i*12f,-57f); lineTo(28f+i*12f,-37f); close() }; canvas.drawPath(horn,p) } }
+            "رپتور سایه" -> { color(Color.rgb(35,31,57)); val crest=android.graphics.Path().apply { moveTo(-18f,-25f); lineTo(-29f,-47f); lineTo(-7f,-32f); close() }; canvas.drawPath(crest,p) }
+            "آنکیلوسور طلایی" -> { color(Color.rgb(255,218,91)); for (i in 0..3) canvas.drawCircle(-28f+i*17f,-31f,5f,p); canvas.drawCircle(-68f,-14f,8f,p) }
+        }
         color(Color.WHITE); canvas.drawCircle(34f,-33f,5f,p); color(Color.BLACK); canvas.drawCircle(36f,-33f,2f,p)
         if (bossMode) {
             color(Color.rgb(255, 205, 67))
@@ -479,7 +497,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(Color.rgb(190,112,48)); canvas.drawRoundRect(-25f,-23f,-15f,7f,4f,4f,p)
         color(Color.rgb(245,174,52)); canvas.drawRoundRect(-14f,-23f,15f,-17f,3f,3f,p)
         // alternating legs create a clear running cycle
-        val stride = kotlin.math.sin(tick.toDouble()*2.2).toFloat()*13f
+        val stride = kotlin.math.sin(tick.toDouble()*2.2*motionSpeed).toFloat()*13f
         p.color=Color.rgb(35,55,72); p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.strokeCap=Paint.Cap.ROUND
         canvas.drawLine(-7f,13f,-9f+stride,39f,p)
         canvas.drawLine(7f,13f,9f-stride,39f,p)
