@@ -1007,6 +1007,7 @@ class MainActivity : Activity() {
     }
     private fun showWorldArrival() {
         val info = StageCatalog.get(level)
+        sceneView.showWorldGate(info.biome)
         val d = resources.displayMetrics.density
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1214,6 +1215,13 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var bossHitFrames = 0
     private var bossHealthDisplay = 2
     private var bossDefeatFrames = 0
+    private var gateFrames = 0
+    private var gateWorldTitle = "جهان تازه"
+    fun showWorldGate(worldTitle: String) {
+        gateWorldTitle = worldTitle
+        gateFrames = 96
+        invalidate()
+    }
     fun showSelection() { selectionFrames = 52; invalidate() }
     fun showBossHit(remainingHealth: Int) {
         bossHealthDisplay = remainingHealth.coerceIn(0,2)
@@ -2006,6 +2014,59 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             canvas.drawText(if (bossHealthDisplay == 0) "ضربه نهایی!" else "ضربه ویژه!", 207f, 151f, p)
             bossHitFrames--
         }
+        // Ancient world gate cinematic: glowing portal, sliding stone doors and energy motes.
+        if (gateFrames > 0) {
+            val elapsed = (96 - gateFrames).toFloat()
+            val progress = (elapsed / 96f).coerceIn(0f, 1f)
+            val opening = ((progress - 0.18f) / 0.62f).coerceIn(0f, 1f)
+            val fade = if (progress < 0.82f) 1f else ((1f-progress)/0.18f).coerceIn(0f,1f)
+            val pulse = kotlin.math.sin(tick.toDouble()*0.7).toFloat()
+            color(Color.argb((92f*fade).toInt(), 5, 15, 25))
+            canvas.drawRect(0f,0f,360f,230f,p)
+            // Portal halo and concentric runes
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 5f
+            p.color = Color.argb((210f*fade).toInt(), 255, 205, 91)
+            canvas.drawOval(112f,31f,248f,205f,p)
+            p.strokeWidth = 2f
+            p.color = Color.argb((180f*fade).toInt(), 112, 225, 222)
+            canvas.drawOval(121f,39f,239f,197f,p)
+            canvas.drawOval(130f,48f,230f,188f,p)
+            p.style = Paint.Style.FILL
+            color(Color.argb((105f*fade).toInt(), 77, 195, 220))
+            canvas.drawOval(137f,53f,223f,188f,p)
+            // Two heavy doors slide away from the center as the portal opens.
+            val doorTravel = 63f*opening
+            color(Color.argb((235f*fade).toInt(), 54, 75, 76))
+            canvas.drawRoundRect(133f-doorTravel,72f,180f-doorTravel,184f,9f,9f,p)
+            canvas.drawRoundRect(180f+doorTravel,72f,227f+doorTravel,184f,9f,9f,p)
+            color(Color.argb((235f*fade).toInt(), 193, 157, 83))
+            canvas.drawRoundRect(139f-doorTravel,80f,144f-doorTravel,176f,2f,2f,p)
+            canvas.drawRoundRect(216f+doorTravel,80f,221f+doorTravel,176f,2f,2f,p)
+            color(Color.argb((230f*fade).toInt(), 255, 218, 119))
+            canvas.drawCircle(180f,128f,7f+opening*10f+pulse*2f,p)
+            for (i in 0..11) {
+                val angle = tick*0.12 + i*(Math.PI/6.0)
+                val radius = 72f + (i%3)*7f
+                val x = 180f+kotlin.math.cos(angle).toFloat()*radius
+                val y = 119f+kotlin.math.sin(angle).toFloat()*radius*1.12f
+                color(Color.argb((220f*fade).toInt(),255,220,126))
+                canvas.drawCircle(x,y,2f+(i%3)*0.7f,p)
+            }
+            color(Color.argb((220f*fade).toInt(), 17, 31, 39))
+            canvas.drawRoundRect(72f,12f,288f,38f,12f,12f,p)
+            p.color = Color.argb((255f*fade).toInt(),255,232,164)
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = 14f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("دروازه سرزمین تازه",180f,30f,p)
+            p.textSize = 12f
+            p.color = Color.argb((245f*fade).toInt(),220,245,236)
+            canvas.drawText(gateWorldTitle,180f,218f,p)
+            p.textAlign = Paint.Align.LEFT
+            gateFrames--
+        }
+
         // floating stars
         color(Color.rgb(255,244,170))
         for (i in 0..3) { val x=35f+i*78f; val y=25f+(kotlin.math.sin(tick.toDouble()+i).toFloat()*5f); canvas.drawCircle(x,y,3.5f,p) }
