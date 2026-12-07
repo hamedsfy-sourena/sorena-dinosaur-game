@@ -1672,6 +1672,85 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         p.color = Color.WHITE; p.strokeWidth = 1.4f
         canvas.drawLine(37f,-5f,54f,-5f,p)
         canvas.restore()
+
+        // A small native dinosaur wanders in the background of each biome.
+        val habitatDino = when (biome) {
+            "جنگل زمردی" -> "استگوسور برگ‌تیغ"
+            "دره آتشفشان" -> "تی‌رکس آتشین"
+            "غار بلورین" -> "تریسراتوپس یخی"
+            "دشت فسیل‌ها" -> "آنکیلوسور طلایی"
+            "جزیره گمشده" -> "براکیوسور غول‌پیکر"
+            "قله یخی" -> "تریسراتوپس یخی"
+            "باتلاق مه‌آلود" -> "رپتور سایه"
+            "بیابان استخوان‌ها" -> "آنکیلوسور طلایی"
+            "سرزمین رعد" -> "پتروسور آسمانی"
+            else -> "رپتور سایه"
+        }
+        val habitatBob = kotlin.math.sin(tick.toDouble()*0.8).toFloat()*3f
+        val habitatColor = when (habitatDino) {
+            "استگوسور برگ‌تیغ" -> Color.rgb(78,143,78)
+            "تی‌رکس آتشین" -> Color.rgb(190,76,45)
+            "تریسراتوپس یخی" -> Color.rgb(107,177,204)
+            "آنکیلوسور طلایی" -> Color.rgb(176,139,58)
+            "براکیوسور غول‌پیکر" -> Color.rgb(137,101,70)
+            "پتروسور آسمانی" -> Color.rgb(113,105,171)
+            else -> Color.rgb(76,72,103)
+        }
+        canvas.save()
+        canvas.translate(38f,174f+habitatBob)
+        canvas.scale(0.42f,0.42f)
+        color(Color.argb(65,15,24,28)); canvas.drawOval(-40f,22f,42f,31f,p)
+        color(habitatColor); canvas.drawOval(-28f,-12f,22f,18f,p)
+        canvas.drawCircle(23f,-13f,12f,p)
+        val habitatTail = android.graphics.Path().apply {
+            moveTo(-25f,-5f); lineTo(-57f,-22f); lineTo(-43f,5f); close()
+        }
+        canvas.drawPath(habitatTail,p)
+        when (habitatDino) {
+            "استگوسور برگ‌تیغ" -> {
+                color(Color.rgb(226,135,83))
+                for (i in 0..3) {
+                    val plate=android.graphics.Path().apply {
+                        moveTo(-22f+i*12f,-9f); lineTo(-17f+i*12f,-31f); lineTo(-10f+i*12f,-8f); close()
+                    }
+                    canvas.drawPath(plate,p)
+                }
+            }
+            "تی‌رکس آتشین" -> {
+                color(Color.rgb(255,176,62))
+                for (i in 0..2) canvas.drawCircle(-12f+i*12f,-13f,3.5f,p)
+            }
+            "تریسراتوپس یخی" -> {
+                color(Color.rgb(221,246,255))
+                canvas.drawCircle(17f,-26f,11f,p)
+                canvas.drawLine(23f,-20f,34f,-34f,p)
+                canvas.drawLine(16f,-22f,12f,-36f,p)
+            }
+            "آنکیلوسور طلایی" -> {
+                color(Color.rgb(245,207,93))
+                for (i in 0..3) canvas.drawCircle(-20f+i*11f,-13f,3f,p)
+                canvas.drawCircle(-48f,-5f,6f,p)
+            }
+            "پتروسور آسمانی" -> {
+                color(Color.rgb(76,61,139))
+                val wing=android.graphics.Path().apply {
+                    moveTo(-4f,-7f); lineTo(-31f,-37f); lineTo(-22f,0f); close()
+                }
+                canvas.drawPath(wing,p)
+            }
+            else -> {
+                color(Color.rgb(40,38,57))
+                canvas.drawCircle(8f,-26f,4f,p)
+                canvas.drawCircle(-5f,-27f,4f,p)
+            }
+        }
+        color(Color.WHITE); canvas.drawCircle(27f,-16f,2.5f,p)
+        color(Color.BLACK); canvas.drawCircle(28f,-16f,1.2f,p)
+        color(habitatColor)
+        canvas.drawRoundRect(-18f,12f,-11f,27f,3f,3f,p)
+        canvas.drawRoundRect(7f,12f,14f,27f,3f,3f,p)
+        canvas.restore()
+
         // Sorena's young explorer avatar: richer silhouette, layered outfit and lively scarf.
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
         val jump = kotlin.math.max(0f, kotlin.math.sin(tick.toDouble()*0.72).toFloat()) * 17f
