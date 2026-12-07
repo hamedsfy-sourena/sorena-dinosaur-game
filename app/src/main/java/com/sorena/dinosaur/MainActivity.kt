@@ -513,6 +513,13 @@ class MainActivity : Activity() {
         styleGameButton(review, Color.rgb(61, 111, 139))
         menu.addView(review, LinearLayout.LayoutParams(-1, -2))
         gap(menu, 9)
+        val care = Button(this).apply {
+            text = "🦕  اردوگاه مراقبت از دایناسورها"
+            setOnClickListener { showDinosaurCareGame() }
+        }
+        styleGameButton(care, Color.rgb(74, 126, 91))
+        menu.addView(care, LinearLayout.LayoutParams(-1, -2))
+        gap(menu, 9)
         val settings = Button(this).apply {
             text = "⚙️  تنظیمات صدا"
             setOnClickListener { showSoundSettings() }
@@ -670,6 +677,72 @@ class MainActivity : Activity() {
         toneGenerator = if (soundEnabled && soundVolume > 0) {
             runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, soundVolume) }.getOrNull()
         } else null
+    }
+
+    private fun showDinosaurCareGame() {
+        val panel = makePanel(Color.rgb(20, 48, 47))
+        panel.addView(makeText("🦕 اردوگاه مراقبت از دایناسورها", 22f, Color.rgb(255, 215, 125)))
+        panel.addView(makeText("همراه سورنا امروز به سه چیز نیاز دارد؛ هر سه کار را انجام بده تا جایزه بگیری!", 14f, Color.rgb(202, 226, 214)))
+        val status = makeText("🍎 غذا: منتظر  •  💧 آب: منتظر  •  🎾 بازی: منتظر", 15f, Color.WHITE)
+        panel.addView(status)
+        val scene = object : View(this) {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                val w = width.toFloat()
+                val h = height.toFloat()
+                val sky = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.rgb(34, 91, 91), Color.rgb(20, 54, 54))
+                )
+                sky.setBounds(0,0,width,height); sky.draw(canvas)
+                paint.color = Color.rgb(71,130,79); canvas.drawOval(w*.08f,h*.70f,w*.92f,h*1.12f,paint)
+                paint.color = Color.rgb(99,177,116); canvas.drawOval(w*.31f,h*.35f,w*.69f,h*.82f,paint)
+                paint.color = Color.rgb(99,177,116); canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
+                paint.color = Color.rgb(255,226,156); canvas.drawCircle(w*.72f,h*.36f,h*.018f,paint)
+                paint.color = Color.rgb(35,48,42); canvas.drawCircle(w*.725f,h*.36f,h*.009f,paint)
+                paint.color = Color.rgb(226,153,95)
+                val tail = android.graphics.Path().apply { moveTo(w*.34f,h*.59f); lineTo(w*.17f,h*.48f); lineTo(w*.25f,h*.67f); close() }
+                canvas.drawPath(tail,paint)
+                paint.color = Color.rgb(255,190,103)
+                canvas.drawCircle(w*.48f,h*.82f,h*.055f,paint); canvas.drawCircle(w*.64f,h*.82f,h*.055f,paint)
+                paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER; paint.textSize = 25f
+                canvas.drawText("♥",w*.51f,h*.25f,paint)
+            }
+        }
+        panel.addView(scene, LinearLayout.LayoutParams(-1,(175*resources.displayMetrics.density).toInt()))
+        val completed = mutableSetOf<String>()
+        var rewardClaimed = false
+        fun refresh() {
+            status.text = "🍎 غذا: ${if ("food" in completed) "انجام شد ✅" else "منتظر"}  •  💧 آب: ${if ("water" in completed) "انجام شد ✅" else "منتظر"}  •  🎾 بازی: ${if ("play" in completed) "انجام شد ✅" else "منتظر"}"
+            if (completed.size == 3 && !rewardClaimed) {
+                rewardClaimed = true
+                coins += 20
+                saveProgress()
+                status.text = "🎉 آفرین! دایناسورت خوشحال شد؛ ۲۰ سکه جایزه گرفتی!"
+                toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
+            }
+        }
+        fun taskButton(label: String, key: String, color: Int) {
+            val b = Button(this).apply { text = label }
+            styleGameButton(b,color)
+            b.setOnClickListener {
+                if (completed.add(key)) {
+                    refresh()
+                    b.isEnabled = false
+                    b.alpha = 0.65f
+                    scene.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                }
+            }
+            panel.addView(b, LinearLayout.LayoutParams(-1,-2))
+            gap(panel,7)
+        }
+        taskButton("🍎 غذا دادن به دایناسور", "food", Color.rgb(150,91,57))
+        taskButton("💧 آب دادن به دایناسور", "water", Color.rgb(54,116,151))
+        taskButton("🎾 بازی و سرگرمی", "play", Color.rgb(72,133,91))
+        val dialog = AlertDialog.Builder(this).setView(panel).setNegativeButton("بازگشت", null).create()
+        dialog.setOnDismissListener { if (::scoreView.isInitialized) updateScore() }
+        dialog.show()
     }
 
     private fun showSoundSettings() {
