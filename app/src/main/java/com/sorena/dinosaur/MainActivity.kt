@@ -803,6 +803,36 @@ class MainActivity : Activity() {
         val done = usedQuestions.size.coerceAtMost(10)
         challengeProgressView.text = "پیشرفت چالش: " + "🟩".repeat(done) + "⬜".repeat(10 - done) + "  ${done}/۱۰"
     }
+    private fun showWorldArrival() {
+        val info = StageCatalog.get(level)
+        val d = resources.displayMetrics.density
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding((22*d).toInt(), (24*d).toInt(), (22*d).toInt(), (20*d).toInt())
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(17,45,57), Color.rgb(38,76,69), Color.rgb(93,67,48))
+            ).apply { cornerRadius = 24*d; setStroke((2*d).toInt(), Color.rgb(238,190,92)) }
+        }
+        fun line(text: String, size: Float, color: Int, bold: Boolean = false) {
+            panel.addView(TextView(this).apply {
+                this.text = text; textSize = size; setTextColor(color)
+                gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
+                setPadding(0,(5*d).toInt(),0,(5*d).toInt())
+            }, LinearLayout.LayoutParams(-1,-2))
+        }
+        line("✨ جهان تازه کشف شد ✨", 22f, Color.rgb(255,221,139), true)
+        line("🌄", 42f, Color.WHITE)
+        line(info.biome, 25f, Color.WHITE, true)
+        line(info.title, 16f, Color.rgb(218,237,221))
+        line("مأموریت سورنا", 17f, Color.rgb(255,205,103), true)
+        line(info.mission, 16f, Color.WHITE)
+        line("نگهبان این سرزمین: ${info.boss}", 15f, Color.rgb(255,180,139), true)
+        AlertDialog.Builder(this).setView(panel).setCancelable(false)
+            .setPositiveButton("🚀 شروع ماجراجویی", null).show()
+    }
     private fun nextQuestion() {
         if (usedQuestions.size == 10) {
             usedQuestions.clear()
@@ -819,6 +849,7 @@ class MainActivity : Activity() {
                 correctInStage = 0
                 getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", level).putInt("coins", coins).apply()
                 feedbackView.text = if (defeatedBoss) "🏆 رئیس شکست خورد! ۵۰ سکه جایزه گرفتی؛ مرحله تازه باز شد!" else "🎉 ۱۰ سؤال این مرحله تمام شد؛ مرحله تازه باز شد!"
+                if (level > 1 && level % 10 == 1) showWorldArrival()
             }
             updateScore()
         }
