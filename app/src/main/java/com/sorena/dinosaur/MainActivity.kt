@@ -143,6 +143,7 @@ class MainActivity : Activity() {
         correctInStage = prefs.getInt("correct_in_stage", 0)
         prefs.getStringSet("owned_dinosaurs", setOf("سبز جنگلی"))?.let { ownedDinosaurs.addAll(it) }
         prefs.getStringSet("earned_medals", emptySet())?.let { earnedMedals.addAll(it) }
+        if (bossDefeats == 0) earnedMedals.remove("شکارچی رئیس‌ها")
         selectedDinosaur = prefs.getString("selected_dinosaur", "سبز جنگلی") ?: "سبز جنگلی"
         if (selectedDinosaur !in ownedDinosaurs) selectedDinosaur = "سبز جنگلی"
         prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
