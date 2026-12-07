@@ -423,7 +423,17 @@ class MainActivity : Activity() {
         highScoreView=makeText("",15f,Color.rgb(190,218,196)); stats.addView(highScoreView)
         stageView=makeText("",15f,Color.rgb(255,220,133)); stats.addView(stageView)
         challengeProgressView=makeText("",16f,Color.rgb(158,226,174)); stats.addView(challengeProgressView)
-        bossView=makeText("",17f,Color.rgb(255,140,120)); stats.addView(bossView)
+        bossView=makeText("",17f,Color.rgb(255,224,190)).apply {
+            gravity = Gravity.CENTER
+            setPadding((12*d).toInt(), (10*d).toInt(), (12*d).toInt(), (10*d).toInt())
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(91,31,37), Color.rgb(42,27,42))
+            ).apply {
+                cornerRadius = 16*d
+                setStroke((1*d).toInt().coerceAtLeast(1), Color.rgb(205,91,75))
+            }
+        }; stats.addView(bossView)
         healthView=makeText("",19f,Color.rgb(255,155,155)); stats.addView(healthView)
         collectionView=makeText("",14f,Color.rgb(190,218,196)); stats.addView(collectionView)
         medalsView=makeText("",14f,Color.rgb(255,220,133)); stats.addView(medalsView)
@@ -473,7 +483,7 @@ class MainActivity : Activity() {
         sceneView.setDinosaur(selectedDinosaur)
         stageView.text = "🗺️ ${stageInfo.title} | ${stageInfo.difficulty}\n🎯 مأموریت: ${stageInfo.mission}"
         bossView.visibility = if (level % 10 == 0) View.VISIBLE else View.GONE
-        bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
+        bossView.text = "⚔️ نبرد بزرگ: ${stageInfo.boss}\nسلامت رئیس: " + (if (bossHealth > 0) "❤️".repeat(bossHealth) + "🖤".repeat(2 - bossHealth) else "💥 رئیس شکست خورد! 🏆")
         healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
         refreshChallengeProgress()
         updateAchievements()
@@ -573,7 +583,7 @@ class MainActivity : Activity() {
     }
     private fun showDinosaurShop() {
         val shop = listOf(
-            Triple("سبز جنگلی", "دایناسور همراه سورنا", 0),
+            Triple("سبز جنگلی", "همراه وفادار سورنا", 0),
             Triple("تی‌رکس آتشین", "نگهبان آتشفشان", 80),
             Triple("تریسراتوپس یخی", "محافظ قله‌های برفی", 120),
             Triple("رپتور سایه", "سریع و چابک", 160),
@@ -582,36 +592,80 @@ class MainActivity : Activity() {
             Triple("پتروسور آسمانی", "پرنده باستانی و چابک", 320),
             Triple("براکیوسور غول‌پیکر", "غول آرام دره‌ها", 400)
         )
-        val labels = shop.map { (name, detail, price) ->
-            if (name in ownedDinosaurs) "✅ $name — آزاد شده" else "🪙 $name — $price سکه | $detail"
-        }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("فروشگاه دایناسورها | 🪙 $coins سکه | ${ownedDinosaurs.size}/۸ آزاد")
-            .setItems(labels) { _, which ->
-                val (name, detail, price) = shop[which]
-                if (name in ownedDinosaurs) {
-                    AlertDialog.Builder(this).setTitle("انتخاب $name؟")
-                        .setMessage("این دایناسور همراه سورنا در صحنه بازی نمایش داده شود؟")
-                        .setNegativeButton("نه فعلاً", null)
-                        .setPositiveButton("انتخابش کن! 🦖") { _, _ -> selectedDinosaur = name; saveProgress(); if (::scoreView.isInitialized) updateScore() else buildScreen() }.show()
-                } else if (coins < price) {
-                    AlertDialog.Builder(this).setMessage("برای خرید $name به $price سکه نیاز داری.\nبا پاسخ‌های درست سکه جمع کن!")
-                        .setPositiveButton("ادامه بازی", null).show()
-                } else {
-                    AlertDialog.Builder(this).setTitle("خرید $name؟")
-                        .setMessage("$detail\nقیمت: $price سکه\nسکه‌های فعلی: $coins")
-                        .setNegativeButton("فعلاً نه", null)
-                        .setPositiveButton("بخر! 🪙") { _, _ ->
-                            coins -= price
-                            ownedDinosaurs.add(name)
-                            selectedDinosaur = name
-                            saveProgress()
-                            sceneView.setDinosaur(name)
-                            updateScore()
-                            AlertDialog.Builder(this).setMessage("تبریک! $name به کلکسیون سورنا اضافه شد! 🎉")
-                                .setPositiveButton("هورا!", null).show()
-                        }.show()
+        val icons = listOf("🦖", "🔥", "❄️", "🌑", "✨", "🌿", "🪽", "🏔️")
+        val d = resources.displayMetrics.density
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16*d).toInt(), (10*d).toInt(), (16*d).toInt(), (12*d).toInt())
+            setBackgroundColor(Color.rgb(12, 29, 39))
+        }
+        panel.addView(makeText("🪙 کیف پول: $coins سکه     🦕 آزادشده: ${ownedDinosaurs.size}/۸", 16f, Color.rgb(255,210,111)))
+        panel.addView(makeText("دایناسور دلخواهت را انتخاب کن؛ هرکدام ظاهر و توانایی مخصوص خودش را دارد.", 13f, Color.rgb(190,218,220)))
+        val scroll = android.widget.ScrollView(this)
+        val cards = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        shop.forEachIndexed { index, item ->
+            val (name, detail, price) = item
+            val unlocked = name in ownedDinosaurs
+            val selected = selectedDinosaur == name
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((12*d).toInt(), (10*d).toInt(), (10*d).toInt(), (10*d).toInt())
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(if (selected) Color.rgb(57,91,70) else Color.rgb(29,55,67), Color.rgb(19,39,51))
+                ).apply {
+                    cornerRadius = 18*d
+                    setStroke((if (selected) 2*d else 1*d).toInt().coerceAtLeast(1),
+                        if (selected) Color.rgb(255,205,91) else Color.rgb(64,103,116))
                 }
-            }.setNegativeButton("بستن", null).show()
+            }
+            val art = TextView(this).apply {
+                text = icons[index]
+                textSize = 34f
+                gravity = Gravity.CENTER
+                setBackgroundColor(Color.rgb(39,70,78))
+            }
+            card.addView(art, LinearLayout.LayoutParams((62*d).toInt(), (62*d).toInt()))
+            val info = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding((10*d).toInt(), 0, (5*d).toInt(), 0)
+            }
+            info.addView(makeText(name, 16f, Color.WHITE))
+            info.addView(makeText(detail, 12f, Color.rgb(177,205,205)))
+            info.addView(makeText(if (unlocked) "✅ آزاد شده" else "🪙 قیمت: $price سکه", 13f,
+                if (unlocked) Color.rgb(117,224,159) else Color.rgb(255,207,112)))
+            card.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            val action = Button(this).apply {
+                text = when { selected -> "انتخاب‌شده"; unlocked -> "انتخاب"; coins >= price -> "خرید"; else -> "کمبود سکه" }
+                isEnabled = !selected && (unlocked || coins >= price)
+                textSize = 11f
+                setOnClickListener {
+                    if (unlocked) {
+                        selectedDinosaur = name
+                    } else {
+                        coins -= price
+                        ownedDinosaurs.add(name)
+                        selectedDinosaur = name
+                    }
+                    saveProgress()
+                    if (::scoreView.isInitialized) updateScore() else buildScreen()
+                    showDinosaurShop()
+                }
+            }
+            styleGameButton(action, if (selected) Color.rgb(100,135,105) else Color.rgb(226,174,76), Color.rgb(22,37,35))
+            card.addView(action, LinearLayout.LayoutParams((88*d).toInt(), (45*d).toInt()))
+            cards.addView(card, LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = (8*d).toInt()
+            })
+        }
+        scroll.addView(cards)
+        panel.addView(scroll, LinearLayout.LayoutParams(-1, (390*d).toInt()))
+        AlertDialog.Builder(this)
+            .setTitle("🦕 گالری و فروشگاه دایناسورها")
+            .setView(panel)
+            .setNegativeButton("بازگشت به اردوگاه", null)
+            .show()
     }
     private fun refreshChallengeProgress() {
         val done = usedQuestions.size.coerceAtMost(10)
