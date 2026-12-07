@@ -648,6 +648,32 @@ class MainActivity : Activity() {
         answers.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         toneGenerator?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 130)
     }
+
+    // Short, gentle electronic cues for discoveries and dinosaur encounters.
+    // These are intentionally brief so they never drown out spoken questions.
+    private fun playBiomeCue(biome: String) {
+        val cue = when (biome) {
+            "دره آتشفشان" -> ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD
+            "جنگل زمردی" -> ToneGenerator.TONE_DTMF_2
+            "غار بلورین", "قله یخی" -> ToneGenerator.TONE_DTMF_3
+            "باتلاق مه‌آلود" -> ToneGenerator.TONE_DTMF_1
+            "سرزمین رعد" -> ToneGenerator.TONE_PROP_BEEP
+            "جزیره گمشده" -> ToneGenerator.TONE_DTMF_4
+            else -> ToneGenerator.TONE_PROP_ACK
+        }
+        toneGenerator?.startTone(cue, 190)
+    }
+
+    private fun playDinosaurCue(species: String) {
+        val cue = when (species) {
+            "تی‌رکس آتشین" -> ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD
+            "پتروسور آسمانی" -> ToneGenerator.TONE_DTMF_3
+            "رپتور سایه" -> ToneGenerator.TONE_DTMF_1
+            "تریسراتوپس یخی" -> ToneGenerator.TONE_DTMF_2
+            else -> ToneGenerator.TONE_PROP_BEEP
+        }
+        toneGenerator?.startTone(cue, 150)
+    }
     private fun updateAchievements() {
         if (score >= 10) earnedMedals.add("شاگرد کوشا")
         if (level >= 5) earnedMedals.add("کاوشگر جنگل")
@@ -1035,6 +1061,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setView(panel).setCancelable(false)
             .setPositiveButton("🚀 عبور از دروازه") { dialog, _ ->
                 dialog.dismiss()
+                playBiomeCue(info.biome)
                 sceneView.showWorldGate(info.biome)
             }.show()
     }
