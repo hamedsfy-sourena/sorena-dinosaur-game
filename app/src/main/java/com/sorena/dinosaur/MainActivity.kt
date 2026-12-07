@@ -276,6 +276,77 @@ class MainActivity : Activity() {
         banner.addView(makeText("قهرمان کوچک، مأموریت‌های بزرگ!", 16f, Color.rgb(226, 239, 220)))
         sceneView = DinoSceneView(this, StageCatalog.get(level).biome, selectedDinosaur)
         banner.addView(sceneView, LinearLayout.LayoutParams(-1, (245*d).toInt()))
+        // Illustrated animated camp vignette: tents, ancient trees, mountains and a flickering fire.
+        val campArt = object : View(this) {
+            private val brush = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            private var phase = 0f
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val w = width.toFloat(); val h = height.toFloat()
+                canvas.save(); canvas.scale(w/340f,h/112f)
+                brush.style = android.graphics.Paint.Style.FILL
+                brush.color = Color.rgb(20,48,53); canvas.drawRoundRect(0f,0f,340f,112f,18f,18f,brush)
+                // moonlit mountain silhouettes
+                brush.color = Color.rgb(47,83,91)
+                val ridge = android.graphics.Path().apply {
+                    moveTo(0f,70f); lineTo(43f,22f); lineTo(72f,54f); lineTo(112f,13f)
+                    lineTo(157f,66f); lineTo(208f,25f); lineTo(260f,68f); lineTo(303f,31f)
+                    lineTo(340f,67f); lineTo(340f,112f); lineTo(0f,112f); close()
+                }
+                canvas.drawPath(ridge,brush)
+                brush.color = Color.rgb(32,66,65)
+                canvas.drawRect(0f,75f,340f,112f,brush)
+                // pine silhouettes on both sides
+                for (x in listOf(17f,40f,288f,318f)) {
+                    brush.color = Color.rgb(18,55,47)
+                    canvas.drawRect(x-2f,58f,x+2f,96f,brush)
+                    for (j in 0..2) {
+                        val tree=android.graphics.Path().apply {
+                            moveTo(x,24f+j*17f); lineTo(x-13f,59f+j*12f); lineTo(x+13f,59f+j*12f); close()
+                        }
+                        canvas.drawPath(tree,brush)
+                    }
+                }
+                // explorer tent with warm entrance
+                brush.color = Color.rgb(174,112,62)
+                val tent=android.graphics.Path().apply {
+                    moveTo(82f,92f); lineTo(126f,37f); lineTo(171f,92f); close()
+                }
+                canvas.drawPath(tent,brush)
+                brush.color = Color.rgb(222,167,94)
+                val flap=android.graphics.Path().apply {
+                    moveTo(126f,39f); lineTo(126f,92f); lineTo(151f,92f); close()
+                }
+                canvas.drawPath(flap,brush)
+                brush.color = Color.rgb(48,55,43); canvas.drawOval(118f,72f,139f,94f,brush)
+                // campfire stones and flickering flame
+                brush.color = Color.rgb(105,111,101)
+                for (x in listOf(204f,214f,226f,237f,247f)) canvas.drawCircle(x,96f,4f,brush)
+                val flicker = kotlin.math.sin(phase.toDouble()*2.2).toFloat()*4f
+                brush.color = Color.rgb(255,142,51)
+                val flame=android.graphics.Path().apply {
+                    moveTo(221f,94f); quadTo(207f,76f-flicker,222f,60f-flicker)
+                    quadTo(237f,76f+flicker,229f,94f); close()
+                }
+                canvas.drawPath(flame,brush)
+                brush.color = Color.rgb(255,222,111)
+                val core=android.graphics.Path().apply {
+                    moveTo(223f,93f); quadTo(217f,80f-flicker*0.5f,226f,72f)
+                    quadTo(232f,84f,226f,93f); close()
+                }
+                canvas.drawPath(core,brush)
+                // soft fire glow
+                brush.color = Color.argb(28,255,164,72)
+                canvas.drawCircle(225f,82f,28f+flicker,brush)
+                // small supply crate and trail markers
+                brush.color = Color.rgb(128,91,55); canvas.drawRoundRect(264f,82f,282f,101f,3f,3f,brush)
+                brush.color = Color.rgb(210,172,111); canvas.drawLine(273f,83f,273f,100f,brush)
+                canvas.restore()
+                phase += 0.13f
+                postInvalidateDelayed(65)
+            }
+        }
+        banner.addView(campArt, LinearLayout.LayoutParams(-1, (112*d).toInt()))
         banner.addView(makeText("🦖 سفر در سرزمین دایناسورها آغاز می‌شود 🦕", 15f, Color.rgb(255, 220, 145)))
         gap(root, 18)
 
