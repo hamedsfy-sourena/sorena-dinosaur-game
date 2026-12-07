@@ -685,6 +685,10 @@ class MainActivity : Activity() {
         panel.addView(makeText("همراه سورنا امروز به سه چیز نیاز دارد؛ هر سه کار را انجام بده تا جایزه بگیری!", 14f, Color.rgb(202, 226, 214)))
         val status = makeText("🍎 غذا: منتظر  •  💧 آب: منتظر  •  🎾 بازی: منتظر", 15f, Color.WHITE)
         panel.addView(status)
+        var selectedCareDino = "تی‌رکس کوچولو"
+        var selectedCareColor = Color.rgb(99,177,116)
+        panel.addView(makeText("اول دوست کوچولوت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
+        val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         val scene = object : View(this) {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             override fun onDraw(canvas: Canvas) {
@@ -697,8 +701,8 @@ class MainActivity : Activity() {
                 )
                 sky.setBounds(0,0,width,height); sky.draw(canvas)
                 paint.color = Color.rgb(71,130,79); canvas.drawOval(w*.08f,h*.70f,w*.92f,h*1.12f,paint)
-                paint.color = Color.rgb(99,177,116); canvas.drawOval(w*.31f,h*.35f,w*.69f,h*.82f,paint)
-                paint.color = Color.rgb(99,177,116); canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
+                paint.color = selectedCareColor; canvas.drawOval(w*.31f,h*.35f,w*.69f,h*.82f,paint)
+                paint.color = selectedCareColor; canvas.drawCircle(w*.67f,h*.39f,h*.16f,paint)
                 paint.color = Color.rgb(255,226,156); canvas.drawCircle(w*.72f,h*.36f,h*.018f,paint)
                 paint.color = Color.rgb(35,48,42); canvas.drawCircle(w*.725f,h*.36f,h*.009f,paint)
                 paint.color = Color.rgb(226,153,95)
@@ -710,6 +714,22 @@ class MainActivity : Activity() {
                 canvas.drawText("♥",w*.51f,h*.25f,paint)
             }
         }
+        panel.addView(choices, LinearLayout.LayoutParams(-1,-2))
+        fun chooseDino(label: String, color: Int) {
+            val b = Button(this).apply { text = label; textSize = 11f; isAllCaps = false }
+            styleGameButton(b, Color.rgb(57,91,82))
+            b.setOnClickListener {
+                selectedCareDino = label
+                selectedCareColor = color
+                scene.invalidate()
+                status.text = "همراه انتخاب‌شده: $selectedCareDino"
+                choices.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            }
+            choices.addView(b, LinearLayout.LayoutParams(0,(48*resources.displayMetrics.density).toInt(),1f))
+        }
+        chooseDino("تی‌رکس", Color.rgb(212,103,66))
+        chooseDino("تریسراتوپس", Color.rgb(105,174,208))
+        chooseDino("استگوسور", Color.rgb(90,158,103))
         panel.addView(scene, LinearLayout.LayoutParams(-1,(175*resources.displayMetrics.density).toInt()))
         val completed = mutableSetOf<String>()
         var rewardClaimed = false
@@ -719,7 +739,7 @@ class MainActivity : Activity() {
                 rewardClaimed = true
                 coins += 20
                 saveProgress()
-                status.text = "🎉 آفرین! دایناسورت خوشحال شد؛ ۲۰ سکه جایزه گرفتی!"
+                status.text = "🎉 آفرین! $selectedCareDino خوشحال شد؛ ۲۰ سکه جایزه گرفتی!"
                 toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
             }
         }
