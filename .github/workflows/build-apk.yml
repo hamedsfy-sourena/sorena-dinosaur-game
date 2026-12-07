@@ -2,7 +2,7 @@ name: Build Sorena Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, graphics-sample ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,5 +20,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sorena-Dinosaur-APK
+          name: Sorena-Graphics-Sample-APK
           path: app/build/outputs/apk/debug/app-debug.apk
