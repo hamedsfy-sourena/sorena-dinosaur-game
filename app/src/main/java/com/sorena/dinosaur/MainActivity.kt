@@ -909,7 +909,10 @@ class MainActivity : Activity() {
             streak++
             score++
             correctInStage++
-            if (level % 10 == 0) bossHealth = (bossHealth - 1).coerceAtLeast(0)
+            if (level % 10 == 0) {
+                bossHealth = (bossHealth - 1).coerceAtLeast(0)
+                sceneView.showBossHit(bossHealth)
+            }
             val reward = if (level % 10 == 0) 25 else if (level >= 60) 15 else 10
             val comboBonus = if (streak > 0 && streak % 3 == 0) 5 else 0
             coins += reward + comboBonus
@@ -961,7 +964,16 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var selectionFrames = 0
     private var bossIntroFrames = 0
     private var bossTitle = "نگهبان باستانی"
+    private var bossHitFrames = 0
+    private var bossHealthDisplay = 2
     fun showSelection() { selectionFrames = 52; invalidate() }
+    fun showBossHit(remainingHealth: Int) {
+        bossHealthDisplay = remainingHealth.coerceIn(0,2)
+        bossHitFrames = 24
+        impactSuccess = true
+        impactFrames = 14
+        invalidate()
+    }
     fun showReward() { rewardFrames = 42; invalidate() }
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
@@ -1225,6 +1237,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
 
         // Distinct rival creature appears opposite Sorena during boss encounters.
         if (bossMode) {
+            val enemyRecoil = if (bossHitFrames > 0) kotlin.math.sin((24 - bossHitFrames).toDouble()*Math.PI/3).toFloat() * (bossHitFrames/24f) * 13f else 0f
             val enemyBob = kotlin.math.sin(tick.toDouble()*0.9).toFloat()*4f
             val enemyColor = when (biome) {
                 "دره آتشفشان" -> Color.rgb(174,65,48)
@@ -1235,7 +1248,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
                 else -> Color.rgb(130,76,69)
             }
             canvas.save()
-            canvas.translate(91f, 132f+enemyBob)
+            canvas.translate(91f + enemyRecoil, 132f+enemyBob)
             canvas.scale(0.88f,0.88f)
             // Ground shadow and heavy body
             color(Color.argb(75,10,17,22)); canvas.drawOval(-52f,30f,52f,43f,p)
@@ -1661,6 +1674,46 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             canvas.drawText(bossTitle,180f,51f,p)
             p.textAlign = Paint.Align.LEFT
             bossIntroFrames--
+        }
+
+        // Boss health bar and special-hit slash respond to every correct answer.
+        if (bossMode) {
+            color(Color.argb(190, 22, 24, 35))
+            canvas.drawRoundRect(205f, 12f, 347f, 31f, 9f, 9f, p)
+            color(Color.rgb(85, 39, 43))
+            canvas.drawRoundRect(211f, 18f, 341f, 25f, 4f, 4f, p)
+            if (bossHealthDisplay > 0) {
+                color(if (bossHealthDisplay == 1) Color.rgb(255, 170, 61) else Color.rgb(239, 76, 65))
+                canvas.drawRoundRect(211f,18f,211f+130f*(bossHealthDisplay/2f),25f,4f,4f,p)
+            }
+            p.color = Color.rgb(255, 235, 201)
+            p.textSize = 9f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText(if (bossHealthDisplay == 0) "رئیس شکست خورد!" else "سلامت رئیس", 213f, 10f, p)
+        }
+        if (bossHitFrames > 0) {
+            val progress = (24 - bossHitFrames).toFloat()
+            val alpha = (255 * (bossHitFrames/24f)).toInt().coerceIn(0,255)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 4f
+            p.color = Color.argb(alpha, 255, 231, 125)
+            val slashX = 230f + progress*1.1f
+            canvas.drawLine(slashX-18f,76f+progress*0.4f,slashX+20f,116f+progress*0.4f,p)
+            p.strokeWidth = 2f
+            canvas.drawCircle(250f,111f,12f+progress*1.7f,p)
+            p.style = Paint.Style.FILL
+            color(Color.argb(alpha,255,190,69))
+            for (i in 0..5) {
+                val angle = i*Math.PI/3.0
+                val x = 250f+kotlin.math.cos(angle).toFloat()*(14f+progress*2f)
+                val y = 111f+kotlin.math.sin(angle).toFloat()*(14f+progress*2f)
+                canvas.drawCircle(x,y,2.4f,p)
+            }
+            p.color = Color.argb(alpha,255,244,184)
+            p.textSize = 14f
+            p.typeface = Typeface.create("sans-serif-black",Typeface.BOLD)
+            canvas.drawText(if (bossHealthDisplay == 0) "ضربه نهایی!" else "ضربه ویژه!", 207f, 151f, p)
+            bossHitFrames--
         }
         // floating stars
         color(Color.rgb(255,244,170))
