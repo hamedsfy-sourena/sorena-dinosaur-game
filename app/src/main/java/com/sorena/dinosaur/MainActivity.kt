@@ -779,6 +779,8 @@ class MainActivity : Activity() {
                         selectedDinosaur = name
                     }
                     saveProgress()
+                    sceneView.setDinosaur(name)
+                    sceneView.showSelection()
                     if (::scoreView.isInitialized) updateScore() else buildScreen()
                     shopDialog.dismiss()
                     showDinosaurShop()
@@ -956,6 +958,8 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var impactSuccess = true
     private var victoryFrames = 0
     private var rewardFrames = 0
+    private var selectionFrames = 0
+    fun showSelection() { selectionFrames = 52; invalidate() }
     fun showReward() { rewardFrames = 42; invalidate() }
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
@@ -1430,6 +1434,34 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.drawRect(-17f,37f+stride*0.18f,-4f,40f+stride*0.18f,p)
         canvas.drawRect(4f,37f-stride*0.18f,17f,40f-stride*0.18f,p)
         canvas.restore()
+        // Selected dinosaur reveal: a radiant spotlight, orbiting sparks and title plate.
+        if (selectionFrames > 0) {
+            val elapsed = (52 - selectionFrames).toFloat()
+            val pulse = kotlin.math.sin(tick.toDouble()*0.55).toFloat()
+            val alpha = (150 * (selectionFrames / 52f)).toInt().coerceIn(0,150)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 3f
+            p.color = Color.argb(alpha, 255, 218, 112)
+            canvas.drawCircle(235f, 126f, 38f + pulse*5f, p)
+            p.strokeWidth = 1.6f
+            canvas.drawCircle(235f, 126f, 48f + pulse*4f, p)
+            p.style = Paint.Style.FILL
+            for (i in 0..7) {
+                val angle = tick*0.16 + i*(Math.PI/4.0)
+                val radius = 43f + (i%2)*7f
+                val x = 235f + kotlin.math.cos(angle).toFloat()*radius
+                val y = 126f + kotlin.math.sin(angle).toFloat()*radius*0.72f
+                color(Color.argb(alpha, 255, 224, 128))
+                canvas.drawCircle(x,y,2.1f+(i%3)*0.6f,p)
+            }
+            color(Color.argb(alpha, 17, 35, 44))
+            canvas.drawRoundRect(174f, 164f, 296f, 187f, 10f, 10f, p)
+            p.color = Color.argb(alpha, 255, 235, 169)
+            p.textSize = 11f
+            p.typeface = Typeface.create("sans-serif-bold",Typeface.BOLD)
+            canvas.drawText("همراه تازه سورنا!", 183f, 179f, p)
+            selectionFrames--
+        }
         // brief feedback burst: hit the dinosaur or shield the explorer
         // Species signature particles: sparks, icy glints and shadow wisps
         when (dinosaur) {
