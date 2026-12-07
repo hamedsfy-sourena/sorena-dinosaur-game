@@ -688,8 +688,10 @@ class MainActivity : Activity() {
         var selectedCareColor = Color.rgb(212,103,66)
         val stats = makeText("", 14f, Color.WHITE)
         val mood = makeText("", 17f, Color.rgb(255,220,145))
+        val stock = makeText("", 13f, Color.rgb(255,231,173))
         panel.addView(stats)
         panel.addView(mood)
+        panel.addView(stock)
         val choices = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         panel.addView(makeText("دوستت را انتخاب کن:", 14f, Color.rgb(255,220,145)))
         panel.addView(choices, LinearLayout.LayoutParams(-1,-2))
@@ -728,6 +730,7 @@ class MainActivity : Activity() {
             return (prefs.getInt(key, 65) - decay).coerceIn(0,100)
         }
         fun refreshCare() {
+            stock.text = "🎒 کوله‌پشتی: 🍎 ${prefs.getInt("care_stock_food",2)}  •  💧 ${prefs.getInt("care_stock_water",2)}  •  🎾 ${prefs.getInt("care_stock_play",2)}"
             val food = statValue("food")
             val water = statValue("water")
             val funLevel = statValue("play")
@@ -755,12 +758,44 @@ class MainActivity : Activity() {
         chooseDino("تریسراتوپس", Color.rgb(105,174,208))
         chooseDino("استگوسور", Color.rgb(90,158,103))
         refreshCare()
+        val shopButton = Button(this).apply { text = "🛍️ فروشگاه خوراکی و اسباب‌بازی" }
+        styleGameButton(shopButton, Color.rgb(135,91,48))
+        shopButton.setOnClickListener {
+            val items = arrayOf("🍎 بسته خوراکی ×۳  —  ۱۵ سکه", "💧 قمقمه آب ×۳  —  ۱۲ سکه", "🎾 اسباب‌بازی ×۳  —  ۱۸ سکه")
+            AlertDialog.Builder(this)
+                .setTitle("🛍️ فروشگاه پناهگاه  •  سکه: $coins")
+                .setItems(items) { _, which ->
+                    val kind = listOf("food","water","play")[which]
+                    val price = listOf(15,12,18)[which]
+                    if (coins >= price) {
+                        coins -= price
+                        val key = "care_stock_${kind}"
+                        prefs.edit().putInt(key,prefs.getInt(key,2)+3).apply()
+                        saveProgress()
+                        refreshCare()
+                        AlertDialog.Builder(this).setMessage("خرید انجام شد! سه وسیله به کوله‌پشتی اضافه شد.").setPositiveButton("عالی!",null).show()
+                    } else {
+                        AlertDialog.Builder(this).setMessage("سکه کافی نداری؛ با جواب‌های درست و مراقبت از دوستانت سکه جمع کن.").setPositiveButton("باشه",null).show()
+                    }
+                }
+                .setNegativeButton("فعلاً نه",null)
+                .show()
+        }
+        panel.addView(shopButton, LinearLayout.LayoutParams(-1,-2))
+        gap(panel,7)
         fun careButton(label: String, kind: String, increase: Int, color: Int) {
             val b = Button(this).apply { text = label }
             styleGameButton(b,color)
             b.setOnClickListener {
+                val stockKey = "care_stock_${kind}"
+                val stockCount = prefs.getInt(stockKey,2)
+                if (stockCount <= 0) {
+                    AlertDialog.Builder(this).setMessage("این وسیله در کوله‌پشتی تمام شده؛ از فروشگاه تهیه کن.").setPositiveButton("متوجه شدم",null).show()
+                    return@setOnClickListener
+                }
                 val now = System.currentTimeMillis() / 86400000L
                 val value = (statValue(kind) + increase).coerceAtMost(100)
+                prefs.edit().putInt(stockKey,stockCount-1).apply()
                 prefs.edit().putInt(statKey(kind),value).putLong(statKey(kind)+"_day",now).apply()
                 refreshCare()
                 b.text = "$label  ✓"
