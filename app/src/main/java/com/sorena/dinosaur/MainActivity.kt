@@ -598,7 +598,7 @@ class MainActivity : Activity() {
         mission.addView(makeText("⚔️ مأموریت آموزشی",21f,Color.rgb(255,205,91)))
         mission.addView(makeText("هر پاسخ درست، یک قدم به گنجینه نزدیک‌ترت می‌کند!",14f,Color.rgb(190,218,220)))
         questionView=makeText("",21f,Color.WHITE); mission.addView(questionView)
-        readQuestionButton=Button(this).apply { text="🔊 گوش دادن به سؤال"; setOnClickListener { speakCurrentQuestion() } }
+        readQuestionButton=Button(this).apply { text=if (speechReady) "🔊 خواندن سؤال با صدای فارسی" else "⏳ آماده‌سازی صدای فارسی..."; isEnabled=speechReady; setOnClickListener { speakCurrentQuestion() } }
         styleGameButton(readQuestionButton,Color.rgb(91,158,205),Color.WHITE)
         mission.addView(readQuestionButton,LinearLayout.LayoutParams(-1,-2))
         answers=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(0,(8*d).toInt(),0,0) }
