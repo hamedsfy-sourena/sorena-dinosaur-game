@@ -796,7 +796,7 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var victoryFrames = 0
     fun showImpact(success: Boolean) { impactSuccess = success; impactFrames = 9; invalidate() }
     fun setDinosaur(value: String) { if (dinosaur != value) { dinosaur = value; invalidate() } }
-    fun showVictory() { victoryFrames = 42; invalidate() }
+    fun showVictory() { victoryFrames = 70; invalidate() }
     fun setStage(value: String, boss: Boolean) {
         if (biome != value || bossMode != boss) { biome = value; bossMode = boss; invalidate() }
     }
@@ -1230,21 +1230,65 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             p.style = Paint.Style.FILL
             impactFrames--
         }
-        // celebratory burst after a boss victory
+        // Cinematic victory moment: radiant medal banner, confetti and expanding starburst.
         if (victoryFrames > 0) {
-            val pulse = (42 - victoryFrames).toFloat()
-            color(Color.rgb(255, 220, 80))
+            val elapsed = (70 - victoryFrames).toFloat()
+            val pulse = kotlin.math.sin(tick.toDouble()*0.8).toFloat()
+            color(Color.argb(42, 255, 220, 90))
+            canvas.drawCircle(95f, 91f, 35f + (elapsed % 18f), p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f
+            p.color = Color.argb(190, 255, 222, 104)
+            canvas.drawCircle(95f, 91f, 27f + pulse*3f, p)
+            p.style = Paint.Style.FILL
+            color(Color.rgb(255, 214, 75))
             for (i in 0..11) {
-                val angle = i * (Math.PI / 6.0)
-                val radius = 18f + pulse * 1.8f
+                val angle = i * (Math.PI / 6.0) + tick*0.12
+                val radius = 20f + (elapsed % 22f) * 1.35f
                 val x = 95f + kotlin.math.cos(angle).toFloat() * radius
-                val y = 93f + kotlin.math.sin(angle).toFloat() * radius
-                canvas.drawCircle(x, y, 2.5f + (victoryFrames % 3), p)
+                val y = 91f + kotlin.math.sin(angle).toFloat() * radius
+                canvas.drawCircle(x, y, 2.2f + (victoryFrames % 3), p)
             }
-            p.color = Color.WHITE
-            p.textSize = 17f
+            // Gold medal with ribbon
+            color(Color.rgb(184, 69, 47))
+            val ribbon = android.graphics.Path().apply {
+                moveTo(83f,48f); lineTo(94f,48f); lineTo(91f,70f); lineTo(82f,64f); close()
+            }
+            canvas.drawPath(ribbon,p)
+            color(Color.rgb(224, 78, 55))
+            val ribbon2 = android.graphics.Path().apply {
+                moveTo(95f,48f); lineTo(106f,48f); lineTo(106f,64f); lineTo(96f,70f); close()
+            }
+            canvas.drawPath(ribbon2,p)
+            color(Color.rgb(255, 205, 55)); canvas.drawCircle(94f,79f,14f,p)
+            color(Color.rgb(255, 244, 181)); canvas.drawCircle(94f,79f,9f,p)
+            color(Color.rgb(211, 151, 34))
+            val star = android.graphics.Path().apply {
+                moveTo(94f,70f); lineTo(96.5f,76f); lineTo(103f,76f); lineTo(98f,80f)
+                lineTo(100f,87f); lineTo(94f,83f); lineTo(88f,87f); lineTo(90f,80f)
+                lineTo(85f,76f); lineTo(92f,76f); close()
+            }
+            canvas.drawPath(star,p)
+            // Dark translucent plaque improves title contrast.
+            color(Color.argb(205, 25, 38, 48))
+            canvas.drawRoundRect(34f, 12f, 157f, 39f, 13f, 13f, p)
+            p.color = Color.rgb(255, 239, 177)
+            p.textSize = 16f
             p.typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
-            canvas.drawText("پیروزی سورنا!", 55f, 55f, p)
+            canvas.drawText("پیروزی سورنا!", 47f, 31f, p)
+            // Tiny confetti falls around the explorer.
+            for (i in 0..9) {
+                val x = (18f + i*37f + (i%3)*elapsed*0.7f) % 350f
+                val y = (elapsed*2.7f + i*17f) % 145f
+                color(when (i%4) {
+                    0 -> Color.rgb(255, 218, 82)
+                    1 -> Color.rgb(107, 218, 184)
+                    2 -> Color.rgb(255, 132, 98)
+                    else -> Color.rgb(170, 207, 255)
+                })
+                canvas.save(); canvas.rotate(elapsed*5f+i*23f,x,y)
+                canvas.drawRoundRect(x-2f,y-4f,x+2f,y+4f,1.5f,1.5f,p)
+                canvas.restore()
+            }
             victoryFrames--
         }
         // floating stars
