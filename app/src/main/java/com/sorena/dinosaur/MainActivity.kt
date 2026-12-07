@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.View
+import android.view.MotionEvent
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -1318,6 +1319,19 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
     private var gateFrames = 0
     private var gateWorldTitle = "جهان تازه"
     private var landingFrames = 0
+    private var heroActionFrames = 0
+    private var heroAction = 0 // 1 = jump, 2 = wave
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_DOWN) {
+            val scaledX = event.x * 360f / width.coerceAtLeast(1)
+            heroAction = if (scaledX < 180f) 1 else 2
+            heroActionFrames = if (heroAction == 1) 34 else 42
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            invalidate()
+            return true
+        }
+        return event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL
+    }
     fun showWorldGate(worldTitle: String) {
         gateWorldTitle = worldTitle
         gateFrames = 112
@@ -1937,8 +1951,13 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
 
         // Sorena's young explorer avatar: richer silhouette, layered outfit and lively scarf.
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
-        val jump = kotlin.math.max(0f, kotlin.math.sin(tick.toDouble()*0.72).toFloat()) * 17f
-        val stride = kotlin.math.sin(tick.toDouble()*2.2*motionSpeed).toFloat()*13f
+        val idleJump = kotlin.math.max(0f, kotlin.math.sin(tick.toDouble()*0.72).toFloat()) * 4f
+        val actionProgress = if (heroActionFrames > 0) 1f - heroActionFrames / (if (heroAction == 1) 34f else 42f) else 0f
+        val actionJump = if (heroAction == 1 && heroActionFrames > 0)
+            kotlin.math.sin(actionProgress * Math.PI).toFloat() * 43f else 0f
+        val jump = idleJump + actionJump
+        val stride = kotlin.math.sin(tick.toDouble()*2.2*motionSpeed).toFloat()*
+            (if (heroAction == 1 && heroActionFrames > 0) 19f else 13f)
         canvas.save(); canvas.translate(95f, 145f+run-jump)
         color(Color.argb(65,18,28,30)); canvas.drawOval(-25f,38f,27f,48f,p)
         // Backpack, straps and rolled expedition bedroll
@@ -1972,11 +1991,21 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.drawPath(scarf,p)
         // Arms swing with the running cycle
         p.color=Color.rgb(244,190,142); p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.strokeCap=Paint.Cap.ROUND
+        val waving = heroAction == 2 && heroActionFrames > 0
+        val waveAngle = if (waving) kotlin.math.sin(tick.toDouble()*1.25).toFloat()*15f else 0f
         canvas.drawLine(-15f,-17f,-25f+stride*0.45f,-2f,p)
-        canvas.drawLine(15f,-17f,27f-stride*0.45f,-4f,p)
+        if (waving) {
+            canvas.save()
+            canvas.rotate(-125f + waveAngle,15f,-17f)
+            canvas.drawLine(15f,-17f,15f,-39f,p)
+            canvas.restore()
+        } else {
+            canvas.drawLine(15f,-17f,27f-stride*0.45f,-4f,p)
+        }
         // Gloves
         p.style=Paint.Style.FILL; color(Color.rgb(255,190,65))
-        canvas.drawCircle(-25f+stride*0.45f,-2f,4f,p); canvas.drawCircle(27f-stride*0.45f,-4f,4f,p)
+        canvas.drawCircle(-25f+stride*0.45f,-2f,4f,p)
+        if (waving) canvas.drawCircle(15f,-39f,4.5f,p) else canvas.drawCircle(27f-stride*0.45f,-4f,4f,p)
         // Trousers, articulated legs and sturdy explorer boots
         p.color=Color.rgb(35,55,72); p.style=Paint.Style.STROKE; p.strokeWidth=8f
         canvas.drawLine(-7f,13f,-9f+stride,37f,p); canvas.drawLine(7f,13f,9f-stride,37f,p)
@@ -1987,6 +2016,24 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         canvas.drawRect(-17f,37f+stride*0.18f,-4f,40f+stride*0.18f,p)
         canvas.drawRect(4f,37f-stride*0.18f,17f,40f-stride*0.18f,p)
         canvas.restore()
+        if (heroActionFrames > 0) {
+            val fade = (heroActionFrames / 42f).coerceIn(0f,1f)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2f
+            p.color = Color.argb((175f*fade).toInt(),255,220,117)
+            if (heroAction == 1) canvas.drawOval(62f,176f,128f,190f,p)
+            else {
+                canvas.drawCircle(95f,88f,35f+(1f-fade)*13f,p)
+                p.style = Paint.Style.FILL
+                p.textAlign = Paint.Align.CENTER
+                p.textSize = 11f
+                p.color = Color.argb((230f*fade).toInt(),255,238,172)
+                canvas.drawText("سلام! 👋",95f,54f,p)
+                p.textAlign = Paint.Align.LEFT
+            }
+            p.style = Paint.Style.FILL
+            heroActionFrames--
+        }
         // Selected dinosaur reveal: a radiant spotlight, orbiting sparks and title plate.
         if (selectionFrames > 0) {
             val elapsed = (52 - selectionFrames).toFloat()
@@ -2422,6 +2469,11 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         for (i in 0..3) { val x=35f+i*78f; val y=25f+(kotlin.math.sin(tick.toDouble()+i).toFloat()*5f); canvas.drawCircle(x,y,3.5f,p) }
         p.color=Color.WHITE; p.textSize=13f; p.typeface=Typeface.create("sans-serif-bold",Typeface.BOLD)
         canvas.drawText("ماجراجویی سورنا",14f,213f,p)
+        p.textAlign = Paint.Align.RIGHT
+        p.textSize = 10f
+        p.color = Color.argb(190,245,238,205)
+        canvas.drawText("برای پرش لمس چپ  •  برای سلام لمس راست",348f,225f,p)
+        p.textAlign = Paint.Align.LEFT
         canvas.restore()
         tick += 0.12f
         postInvalidateDelayed(40)
