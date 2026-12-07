@@ -10,6 +10,7 @@ var camera: Camera3D
 var stick_vector := Vector2.ZERO
 var walk_clock := 0.0
 var leg_pivots: Array[Node3D] = []
+var tail_pivot: Node3D
 var collectibles: Array[Node3D] = []
 var score := 0
 var status_label: Label
@@ -71,11 +72,26 @@ class TouchStick:
 		draw_arc(knob, 0.23 * min(size.x, size.y), 0.0, TAU, 40, Color(1, 1, 1, 0.65), 2.0)
 
 func _ready() -> void:
+	_setup_input()
 	_build_world()
 	_build_player()
 	_build_camera()
 	_build_hud()
 	_spawn_crystals()
+
+func _setup_input() -> void:
+	var keys := {
+		"ui_up": [KEY_W, KEY_UP],
+		"ui_down": [KEY_S, KEY_DOWN],
+		"ui_left": [KEY_A, KEY_LEFT],
+		"ui_right": [KEY_D, KEY_RIGHT]
+	}
+	for action in keys:
+		for keycode in keys[action]:
+			var event := InputEventKey.new()
+			event.physical_keycode = keycode
+			if not InputMap.action_has_event(action, event):
+				InputMap.action_add_event(action, event)
 
 func _material(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -222,7 +238,7 @@ func _build_player() -> void:
 		var spike := _piece(player, spike_mesh, Color(0.93, 0.63, 0.20), Vector3(0, 1.78, 0.55 - float(i) * 0.27))
 		spike.rotation.z = PI
 
-	var tail_pivot := Node3D.new()
+	tail_pivot = Node3D.new()
 	tail_pivot.position = Vector3(0, 1.0, 0.88)
 	player.add_child(tail_pivot)
 	var tail_mesh := SphereMesh.new()
@@ -384,6 +400,9 @@ func _physics_process(delta: float) -> void:
 		var swing := sin(walk_clock) * (0.52 if direction.length() > 0.08 else 0.035)
 		leg_pivots[0].rotation.x = swing
 		leg_pivots[1].rotation.x = -swing
+	if tail_pivot:
+		tail_pivot.rotation.x = sin(walk_clock * 0.55) * 0.12
+		tail_pivot.rotation.y = sin(walk_clock * 0.35) * 0.16
 
 	for crystal in collectibles.duplicate():
 		if not is_instance_valid(crystal):
