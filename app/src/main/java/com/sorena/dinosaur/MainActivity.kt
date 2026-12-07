@@ -527,7 +527,7 @@ class MainActivity : Activity() {
                     AlertDialog.Builder(this).setTitle("انتخاب $name؟")
                         .setMessage("این دایناسور همراه سورنا در صحنه بازی نمایش داده شود؟")
                         .setNegativeButton("نه فعلاً", null)
-                        .setPositiveButton("انتخابش کن! 🦖") { _, _ -> selectedDinosaur = name; saveProgress(); sceneView.setDinosaur(name); updateScore() }.show()
+                        .setPositiveButton("انتخابش کن! 🦖") { _, _ -> selectedDinosaur = name; saveProgress(); if (::scoreView.isInitialized) updateScore() else buildScreen() }.show()
                 } else if (coins < price) {
                     AlertDialog.Builder(this).setMessage("برای خرید $name به $price سکه نیاز داری.\nبا پاسخ‌های درست سکه جمع کن!")
                         .setPositiveButton("ادامه بازی", null).show()
