@@ -56,7 +56,7 @@ class TouchStick:
 
 	func _update_value(point: Vector2) -> void:
 		var center := size * 0.5
-		var radius := min(size.x, size.y) * 0.34
+		var radius: float = minf(size.x, size.y) * 0.34
 		var delta := point - center
 		knob = center + delta.limit_length(radius)
 		value = Vector2(delta.x / radius, delta.y / radius).limit_length(1.0)
@@ -65,7 +65,7 @@ class TouchStick:
 
 	func _draw() -> void:
 		var center := size * 0.5
-		var radius := min(size.x, size.y) * 0.46
+		var radius: float = minf(size.x, size.y) * 0.46
 		draw_circle(center, radius, Color(0.025, 0.07, 0.10, 0.48))
 		draw_arc(center, radius, 0.0, TAU, 56, Color(0.78, 0.94, 1.0, 0.78), 3.0)
 		draw_circle(knob, min(size.x, size.y) * 0.23, Color(0.28, 0.72, 0.94, 0.94))
@@ -231,7 +231,7 @@ func _build_player() -> void:
 
 	# Back plates make the silhouette read as a friendly young dinosaur.
 	for i in range(6):
-		var spike_mesh := ConeMesh.new()
+		var spike_mesh := CylinderMesh.new()
 		spike_mesh.bottom_radius = 0.19
 		spike_mesh.top_radius = 0.015
 		spike_mesh.height = 0.42 + float(i % 2) * 0.12
