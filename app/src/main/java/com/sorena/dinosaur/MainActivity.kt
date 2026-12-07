@@ -212,7 +212,7 @@ class MainActivity : Activity() {
         healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
         refreshChallengeProgress()
         updateAchievements()
-        collectionView.text = "🦕 کلکسیون: " + ownedDinosaurs.joinToString("، ")
+        collectionView.text = "🦕 همراه سورنا: $selectedDinosaur\n📚 کلکسیون: " + ownedDinosaurs.joinToString("، ")
         medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۵     👑 رئیس‌های شکست‌خورده: $bossDefeats"
         saveProgress()
     }
