@@ -117,15 +117,15 @@ class MainActivity : Activity() {
         Question("اگر بگوییم «هوا سرد است»، درباره چه چیزی حرف می‌زنیم؟", listOf("هوا", "مداد", "بازی"), 0, "این جمله درباره هواست."),
 
         // ریاضی پایه اول: ۱۰ تمرین برای مرور مهارت‌های عددی
-        Question("۲ + ۳ چند می‌شود؟", listOf("۴", "۵", "۶"), 1, "دو به‌علاوه سه می‌شود پنج."),
-        Question("۷ - ۲ چند می‌شود؟", listOf("۴", "۵", "۶"), 1, "هفت منهای دو می‌شود پنج."),
-        Question("بعد از عدد ۹ چه عددی می‌آید؟", listOf("۸", "۱۰", "۱۱"), 1, "بعد از نه، ده می‌آید."),
-        Question("کدام عدد بزرگ‌تر است؟", listOf("۳", "۸", "۵"), 1, "هشت از سه و پنج بزرگ‌تر است."),
-        Question("۵ + ۴ چند می‌شود؟", listOf("۸", "۹", "۱۰"), 1, "پنج به‌علاوه چهار می‌شود نه."),
-        Question("۱۰ - ۳ چند می‌شود؟", listOf("۶", "۷", "۸"), 1, "ده منهای سه می‌شود هفت."),
-        Question("کدام عدد بین ۱۴ و ۱۶ است؟", listOf("۱۳", "۱۵", "۱۷"), 1, "پانزده بین چهارده و شانزده است."),
-        Question("اگر ۳ سیب داشته باشی و ۲ سیب دیگر بگیری، چند سیب داری؟", listOf("۴", "۵", "۶"), 1, "سه به‌علاوه دو می‌شود پنج."),
-        Question("عدد قبل از ۱۲ کدام است؟", listOf("۱۰", "۱۱", "۱۳"), 1, "یازده پیش از دوازده می‌آید."),
+        Question("۲ + ۳ چند می‌شود؟", listOf("۴", "۵", "۶"), 1, "دو به‌علاوه سه می‌شود پنج.", topic = "ریاضی"),
+        Question("۷ - ۲ چند می‌شود؟", listOf("۴", "۵", "۶"), 1, "هفت منهای دو می‌شود پنج.", topic = "ریاضی"),
+        Question("بعد از عدد ۹ چه عددی می‌آید؟", listOf("۸", "۱۰", "۱۱"), 1, "بعد از نه، ده می‌آید.", topic = "ریاضی"),
+        Question("کدام عدد بزرگ‌تر است؟", listOf("۳", "۸", "۵"), 1, "هشت از سه و پنج بزرگ‌تر است.", topic = "ریاضی"),
+        Question("۵ + ۴ چند می‌شود؟", listOf("۸", "۹", "۱۰"), 1, "پنج به‌علاوه چهار می‌شود نه.", topic = "ریاضی"),
+        Question("۱۰ - ۳ چند می‌شود؟", listOf("۶", "۷", "۸"), 1, "ده منهای سه می‌شود هفت.", topic = "ریاضی"),
+        Question("کدام عدد بین ۱۴ و ۱۶ است؟", listOf("۱۳", "۱۵", "۱۷"), 1, "پانزده بین چهارده و شانزده است.", topic = "ریاضی"),
+        Question("اگر ۳ سیب داشته باشی و ۲ سیب دیگر بگیری، چند سیب داری؟", listOf("۴", "۵", "۶"), 1, "سه به‌علاوه دو می‌شود پنج.", topic = "ریاضی"),
+        Question("عدد قبل از ۱۲ کدام است؟", listOf("۱۰", "۱۱", "۱۳"), 1, "یازده پیش از دوازده می‌آید.", topic = "ریاضی"),
         Question("۴ + ۴ چند می‌شود؟", listOf("۶", "۷", "۸"), 2, "چهار به‌علاوه چهار می‌شود هشت.")
     ) + QuestionBank.build()
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -383,7 +383,7 @@ class MainActivity : Activity() {
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
-    data class Question(val title: String, val options: List<String>, val correct: Int, val explanation: String, val difficulty: Int = 1)
+    data class Question(val title: String, val options: List<String>, val correct: Int, val explanation: String, val difficulty: Int = 1, val topic: String = "فارسی")
 }
 
 
