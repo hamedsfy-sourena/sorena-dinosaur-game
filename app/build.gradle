@@ -1,10 +1,8 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    dependencies {
-        implementation 'com.github.am3n.PersianTTS:persian-tts:c980f9f'
-    }
 }
+
 android {
     namespace 'com.sorena.dinosaur'
     compileSdk 35
@@ -22,4 +20,8 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+}
+
+dependencies {
+    implementation 'com.github.am3n.PersianTTS:persian-tts:c980f9f'
 }
