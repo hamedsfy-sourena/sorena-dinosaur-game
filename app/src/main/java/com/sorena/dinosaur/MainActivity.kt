@@ -1,5 +1,6 @@
 package com.sorena.dinosaur
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -34,6 +35,10 @@ class MainActivity : Activity() {
     private lateinit var challengeProgressView: TextView
     private lateinit var bossView: TextView
     private lateinit var healthView: TextView
+    private lateinit var collectionView: TextView
+    private lateinit var medalsView: TextView
+    private val ownedDinosaurs = mutableSetOf("سبز جنگلی")
+    private val earnedMedals = mutableSetOf<String>()
     private lateinit var sceneView: DinoSceneView
     private lateinit var questionView: TextView
     private lateinit var feedbackView: TextView
@@ -133,6 +138,8 @@ class MainActivity : Activity() {
         bossHealth = prefs.getInt("boss_health", 2).coerceIn(0, 2)
         answered = prefs.getInt("answered", 0)
         correctInStage = prefs.getInt("correct_in_stage", 0)
+        prefs.getStringSet("owned_dinosaurs", setOf("سبز جنگلی"))?.let { ownedDinosaurs.addAll(it) }
+        prefs.getStringSet("earned_medals", emptySet())?.let { earnedMedals.addAll(it) }
         prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
             value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
         }
@@ -161,6 +168,10 @@ class MainActivity : Activity() {
         challengeProgressView = makeText("", 16f, Color.rgb(20, 91, 62)); root.addView(challengeProgressView)
         bossView = makeText("", 18f, Color.rgb(156, 54, 35)); root.addView(bossView)
         healthView = makeText("", 20f, Color.rgb(190, 55, 65)); root.addView(healthView)
+        collectionView = makeText("", 16f, Color.rgb(35, 91, 67)); root.addView(collectionView)
+        medalsView = makeText("", 16f, Color.rgb(151, 92, 0)); root.addView(medalsView)
+        root.addView(Button(this).apply { text = "🦕 فروشگاه دایناسورها"; textSize = 17f; setOnClickListener { showDinosaurShop() } })
+        root.addView(Button(this).apply { text = "🏅 دفتر افتخارات سورنا"; textSize = 17f; setOnClickListener { showMedals() } })
         root.addView(makeText("به اردوگاه دایناسورها خوش اومدی سورنا!", 20f, Color.rgb(20, 91, 62)))
         root.addView(makeText("هر ۱۰ سؤال یک مرحله؛ هر ۱۰ مرحله یک نبرد رئیس! 👑", 16f))
         questionView = makeText("", 22f); root.addView(questionView)
@@ -182,6 +193,9 @@ class MainActivity : Activity() {
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
         healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
         refreshChallengeProgress()
+        updateAchievements()
+        collectionView.text = "🦕 کلکسیون: " + ownedDinosaurs.joinToString("، ")
+        medalsView.text = "🏅 مدال‌ها: ${earnedMedals.size} از ۴"
         saveProgress()
     }
     private fun saveProgress() {
@@ -196,6 +210,8 @@ class MainActivity : Activity() {
             .putInt("answered", answered)
             .putInt("correct_in_stage", correctInStage)
             .putStringSet("used_questions", usedQuestions.map { it.toString() }.toSet())
+            .putStringSet("owned_dinosaurs", ownedDinosaurs.toSet())
+            .putStringSet("earned_medals", earnedMedals.toSet())
             .apply()
     }
     override fun onPause() {
@@ -210,6 +226,60 @@ class MainActivity : Activity() {
     private fun playFeedback(correct: Boolean) {
         answers.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         toneGenerator?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 130)
+    }
+    private fun updateAchievements() {
+        if (score >= 10) earnedMedals.add("شاگرد کوشا")
+        if (level >= 5) earnedMedals.add("کاوشگر جنگل")
+        if (streak >= 5) earnedMedals.add("زنجیره طلایی")
+        if (level >= 10) earnedMedals.add("شکارچی رئیس‌ها")
+    }
+    private fun showMedals() {
+        val descriptions = listOf(
+            "شاگرد کوشا" to "با کسب ۱۰ امتیاز باز می‌شود.",
+            "کاوشگر جنگل" to "با رسیدن به مرحله ۵ باز می‌شود.",
+            "زنجیره طلایی" to "با ۵ پاسخ درست پیاپی باز می‌شود.",
+            "شکارچی رئیس‌ها" to "با رسیدن به مرحله ۱۰ باز می‌شود."
+        )
+        val message = descriptions.joinToString("\n\n") { (name, hint) ->
+            (if (name in earnedMedals) "🏅 " else "🔒 ") + name + "\n" + (if (name in earnedMedals) "دریافت شده!" else hint)
+        }
+        AlertDialog.Builder(this).setTitle("دفتر افتخارات سورنا")
+            .setMessage(message).setPositiveButton("عالیه!", null).show()
+    }
+    private fun showDinosaurShop() {
+        val shop = listOf(
+            Triple("سبز جنگلی", "دایناسور همراه سورنا", 0),
+            Triple("تی‌رکس آتشین", "نگهبان آتشفشان", 80),
+            Triple("تریسراتوپس یخی", "محافظ قله‌های برفی", 120),
+            Triple("رپتور سایه", "سریع و چابک", 160),
+            Triple("آنکیلوسور طلایی", "زره‌پوش افسانه‌ای", 220)
+        )
+        val labels = shop.map { (name, detail, price) ->
+            if (name in ownedDinosaurs) "✅ $name — آزاد شده" else "🪙 $name — $price سکه | $detail"
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("فروشگاه دایناسورها | 🪙 $coins سکه")
+            .setItems(labels) { _, which ->
+                val (name, detail, price) = shop[which]
+                if (name in ownedDinosaurs) {
+                    AlertDialog.Builder(this).setMessage("$name از قبل در کلکسیون سورناست! 🦕")
+                        .setPositiveButton("باشه", null).show()
+                } else if (coins < price) {
+                    AlertDialog.Builder(this).setMessage("برای خرید $name به $price سکه نیاز داری.\nبا پاسخ‌های درست سکه جمع کن!")
+                        .setPositiveButton("ادامه بازی", null).show()
+                } else {
+                    AlertDialog.Builder(this).setTitle("خرید $name؟")
+                        .setMessage("$detail\nقیمت: $price سکه\nسکه‌های فعلی: $coins")
+                        .setNegativeButton("فعلاً نه", null)
+                        .setPositiveButton("بخر! 🪙") { _, _ ->
+                            coins -= price
+                            ownedDinosaurs.add(name)
+                            saveProgress()
+                            updateScore()
+                            AlertDialog.Builder(this).setMessage("تبریک! $name به کلکسیون سورنا اضافه شد! 🎉")
+                                .setPositiveButton("هورا!", null).show()
+                        }.show()
+                }
+            }.setNegativeButton("بستن", null).show()
     }
     private fun refreshChallengeProgress() {
         val done = usedQuestions.size.coerceAtMost(10)
