@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private var playerHearts = 3
     private var toneGenerator: ToneGenerator? = null
     private val usedQuestions = mutableSetOf<Int>()
+    private val seenQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
     private lateinit var stageView: TextView
@@ -149,6 +150,9 @@ class MainActivity : Activity() {
         prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
             value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
         }
+        prefs.getStringSet("seen_questions", emptySet())?.forEach { value ->
+            value.toIntOrNull()?.takeIf { it in questions.indices }?.let { seenQuestions.add(it) }
+        }
         toneGenerator = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 65) }.getOrNull()
         window.statusBarColor = Color.rgb(16, 45, 37)
         window.navigationBarColor = Color.rgb(16, 45, 37)
@@ -218,6 +222,7 @@ class MainActivity : Activity() {
             .putInt("answered", answered)
             .putInt("correct_in_stage", correctInStage)
             .putStringSet("used_questions", usedQuestions.map { it.toString() }.toSet())
+            .putStringSet("seen_questions", seenQuestions.map { it.toString() }.toSet())
             .putStringSet("owned_dinosaurs", ownedDinosaurs.toSet())
             .putStringSet("earned_medals", earnedMedals.toSet())
             .putString("selected_dinosaur", selectedDinosaur)
@@ -323,22 +328,23 @@ class MainActivity : Activity() {
         val maxDifficulty = when { level < 10 -> 1; level < 30 -> 2; else -> 3 }
         val preferredTopic = if (usedQuestions.size % 10 in setOf(2, 5, 9)) "ریاضی" else "فارسی"
         var eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
-            questions[it].difficulty <= maxDifficulty && it !in usedQuestions && questions[it].topic == preferredTopic
+            questions[it].difficulty <= maxDifficulty && it !in usedQuestions && it !in seenQuestions && questions[it].topic == preferredTopic
         }
         if (eligible.isEmpty()) {
             eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
-                questions[it].difficulty <= maxDifficulty && it !in usedQuestions
+                questions[it].difficulty <= maxDifficulty && it !in usedQuestions && it !in seenQuestions
             }
         }
         if (eligible.isEmpty()) {
-            usedQuestions.clear()
+            seenQuestions.clear()
             eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
-                questions[it].difficulty <= maxDifficulty && questions[it].topic == preferredTopic
+                questions[it].difficulty <= maxDifficulty && it !in usedQuestions && questions[it].topic == preferredTopic
             }
         }
-        if (eligible.isEmpty()) eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty }
+        if (eligible.isEmpty()) eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty && it !in usedQuestions }
         index = eligible.random()
         usedQuestions.add(index)
+        seenQuestions.add(index)
         refreshChallengeProgress()
         val original = questions[index]
         val shuffledOptions = original.options.mapIndexed { optionIndex, option -> optionIndex to option }.shuffled()
@@ -393,7 +399,7 @@ class MainActivity : Activity() {
         nextButton.isEnabled = true
     }
     private fun restartGame() {
-        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; bossHealth = 2; playerHearts = 3; usedQuestions.clear()
+        score = 0; level = 1; coins = 0; answered = 0; correctInStage = 0; streak = 0; bossHealth = 2; playerHearts = 3; usedQuestions.clear(); seenQuestions.clear()
         getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("stage", 1).putInt("coins", 0).apply()
         updateScore(); nextQuestion()
     }
