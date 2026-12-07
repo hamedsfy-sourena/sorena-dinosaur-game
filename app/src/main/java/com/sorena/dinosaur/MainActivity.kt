@@ -621,13 +621,71 @@ class MainActivity : Activity() {
                         if (selected) Color.rgb(255,205,91) else Color.rgb(64,103,116))
                 }
             }
-            val art = TextView(this).apply {
-                text = icons[index]
-                textSize = 34f
-                gravity = Gravity.CENTER
-                setBackgroundColor(Color.rgb(39,70,78))
+            // Hand-drawn mini dinosaur portrait for each shop card (lightweight Canvas art).
+            val palettes = arrayOf(
+                intArrayOf(72,174,112), intArrayOf(226,103,54), intArrayOf(105,190,224),
+                intArrayOf(116,103,157), intArrayOf(224,177,70), intArrayOf(91,157,83),
+                intArrayOf(113,184,207), intArrayOf(159,174,117)
+            )
+            val palette = palettes[index]
+            val art = object : View(this) {
+                private val brush = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    super.onDraw(canvas)
+                    val w = width.toFloat(); val h = height.toFloat()
+                    val save = canvas.save()
+                    canvas.scale(w/100f, h/100f)
+                    brush.style = android.graphics.Paint.Style.FILL
+                    brush.color = Color.rgb(35,67,76)
+                    canvas.drawRoundRect(2f,2f,98f,98f,19f,19f,brush)
+                    // soft habitat glow
+                    brush.color = Color.argb(45,palette[0],palette[1],palette[2])
+                    canvas.drawCircle(51f,48f,39f,brush)
+                    val skin = Color.rgb(palette[0],palette[1],palette[2])
+                    brush.color = skin
+                    // tail, body, neck and head
+                    val tail = android.graphics.Path().apply {
+                        moveTo(28f,57f); lineTo(7f,44f); lineTo(12f,67f); lineTo(34f,68f); close()
+                    }
+                    canvas.drawPath(tail,brush)
+                    canvas.drawOval(23f,47f,75f,78f,brush)
+                    canvas.drawRoundRect(59f,29f,75f,61f,8f,8f,brush)
+                    canvas.drawOval(59f,19f,88f,43f,brush)
+                    // legs and feet
+                    brush.color = Color.rgb((palette[0]*0.72f).toInt(),(palette[1]*0.72f).toInt(),(palette[2]*0.72f).toInt())
+                    canvas.drawRoundRect(34f,68f,44f,88f,4f,4f,brush)
+                    canvas.drawRoundRect(59f,67f,69f,87f,4f,4f,brush)
+                    canvas.drawRoundRect(29f,83f,48f,90f,4f,4f,brush)
+                    canvas.drawRoundRect(55f,82f,75f,89f,4f,4f,brush)
+                    // back plates / horns vary by dinosaur
+                    brush.color = Color.rgb(255,205,105)
+                    if (index == 2 || index == 4 || index == 5) {
+                        for (x in 35..62 step 9) {
+                            val spike = android.graphics.Path().apply {
+                                moveTo(x.toFloat(),49f); lineTo(x+4f,34f); lineTo(x+9f,50f); close()
+                            }
+                            canvas.drawPath(spike,brush)
+                        }
+                    } else if (index == 1 || index == 0) {
+                        val horn = android.graphics.Path().apply {
+                            moveTo(73f,25f); lineTo(81f,9f); lineTo(83f,27f); close()
+                        }
+                        canvas.drawPath(horn,brush)
+                    } else {
+                        for (x in 37..62 step 10) canvas.drawCircle(x.toFloat(),48f,4f,brush)
+                    }
+                    // eye and friendly smile
+                    brush.color = Color.WHITE; canvas.drawCircle(80f,29f,4.2f,brush)
+                    brush.color = Color.rgb(25,37,42); canvas.drawCircle(81f,29f,2f,brush)
+                    brush.style = android.graphics.Paint.Style.STROKE
+                    brush.strokeWidth = 1.8f
+                    brush.color = Color.rgb(30,53,48)
+                    canvas.drawArc(73f,31f,85f,39f,15f,65f,false,brush)
+                    brush.style = android.graphics.Paint.Style.FILL
+                    canvas.restoreToCount(save)
+                }
             }
-            card.addView(art, LinearLayout.LayoutParams((62*d).toInt(), (62*d).toInt()))
+            card.addView(art, LinearLayout.LayoutParams((70*d).toInt(), (70*d).toInt()))
             val info = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding((10*d).toInt(), 0, (5*d).toInt(), 0)
