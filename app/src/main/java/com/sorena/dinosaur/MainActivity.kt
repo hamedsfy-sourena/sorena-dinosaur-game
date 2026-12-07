@@ -126,7 +126,7 @@ class MainActivity : Activity() {
         Question("کدام عدد بین ۱۴ و ۱۶ است؟", listOf("۱۳", "۱۵", "۱۷"), 1, "پانزده بین چهارده و شانزده است.", topic = "ریاضی"),
         Question("اگر ۳ سیب داشته باشی و ۲ سیب دیگر بگیری، چند سیب داری؟", listOf("۴", "۵", "۶"), 1, "سه به‌علاوه دو می‌شود پنج.", topic = "ریاضی"),
         Question("عدد قبل از ۱۲ کدام است؟", listOf("۱۰", "۱۱", "۱۳"), 1, "یازده پیش از دوازده می‌آید.", topic = "ریاضی"),
-        Question("۴ + ۴ چند می‌شود؟", listOf("۶", "۷", "۸"), 2, "چهار به‌علاوه چهار می‌شود هشت.")
+        Question("۴ + ۴ چند می‌شود؟", listOf("۶", "۷", "۸"), 2, "چهار به‌علاوه چهار می‌شود هشت.", topic = "ریاضی")
     ) + QuestionBank.build()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -321,8 +321,22 @@ class MainActivity : Activity() {
         val questionLimit = questions.size
         if (usedQuestions.size >= questionLimit) usedQuestions.clear()
         val maxDifficulty = when { level < 10 -> 1; level < 30 -> 2; else -> 3 }
-        var eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty && it !in usedQuestions }
-        if (eligible.isEmpty()) { usedQuestions.clear(); eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty } }
+        val preferredTopic = if (kotlin.random.Random.nextInt(100) < 70) "فارسی" else "ریاضی"
+        var eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
+            questions[it].difficulty <= maxDifficulty && it !in usedQuestions && questions[it].topic == preferredTopic
+        }
+        if (eligible.isEmpty()) {
+            eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
+                questions[it].difficulty <= maxDifficulty && it !in usedQuestions
+            }
+        }
+        if (eligible.isEmpty()) {
+            usedQuestions.clear()
+            eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter {
+                questions[it].difficulty <= maxDifficulty && questions[it].topic == preferredTopic
+            }
+        }
+        if (eligible.isEmpty()) eligible = (0 until questionLimit.coerceAtMost(questions.size)).filter { questions[it].difficulty <= maxDifficulty }
         index = eligible.random()
         usedQuestions.add(index)
         refreshChallengeProgress()
@@ -334,7 +348,7 @@ class MainActivity : Activity() {
         )
         answered++
         val stageInfo = StageCatalog.get(level)
-        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\n" else "🧭 ${stageInfo.title}\n") + current!!.title
+        questionView.text = (if (level % 10 == 0) "👑 نبرد رئیس مرحله $level | ${stageInfo.boss}\n" else "🧭 ${stageInfo.title}\n") + (if (current!!.topic == "ریاضی") "🔢 ریاضی | " else "📚 فارسی | ") + current!!.title
         feedbackView.text = "یکی از جواب‌ها رو انتخاب کن!"; feedbackView.tag = null; nextButton.isEnabled = false
         answers.removeAllViews()
         current!!.options.forEachIndexed { optionIndex, option ->
