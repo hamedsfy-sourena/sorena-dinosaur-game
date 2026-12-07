@@ -697,6 +697,23 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         color(sky); canvas.drawRoundRect(0f,0f,360f,230f,26f,26f,p)
         color(if (biome == "قله یخی" || biome == "غار بلورین") Color.rgb(224,244,255) else Color.rgb(247,205,105))
         canvas.drawCircle(300f,42f,23f,p)
+
+        // Layered distant scenery adds depth to each world without heavy bitmap assets.
+        color(Color.argb(75, 20, 42, 48))
+        val farMountains = android.graphics.Path().apply {
+            moveTo(0f, 142f); lineTo(42f, 83f); lineTo(78f, 124f)
+            lineTo(133f, 67f); lineTo(192f, 133f); lineTo(252f, 78f)
+            lineTo(315f, 126f); lineTo(360f, 91f); lineTo(360f, 170f); lineTo(0f, 170f); close()
+        }
+        canvas.drawPath(farMountains,p)
+        color(Color.argb(45, 245, 250, 230))
+        for (i in 0..2) {
+            val x = 35f + i*112f + kotlin.math.sin(tick.toDouble()*0.22+i).toFloat()*5f
+            canvas.drawOval(x, 28f+i%2*13f, x+48f, 39f+i%2*13f, p)
+            canvas.drawCircle(x+13f, 31f+i%2*13f, 8f, p)
+            canvas.drawCircle(x+29f, 27f+i%2*13f, 10f, p)
+        }
+
         val ground = when (biome) {
             "دره آتشفشان" -> Color.rgb(107,62,54)
             "غار بلورین" -> Color.rgb(55,87,112)
@@ -780,6 +797,42 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
             color(Color.argb(180,255,255,255))
             for (i in 0..9) { val x=(i*37f+tick*13f)%350f; val y=(i*23f+tick*8f)%150f; canvas.drawCircle(x,y,1.8f,p) }
         }
+
+        // Foreground plants, stones and tracks make the landscape feel inhabited.
+        val foliage = when (biome) {
+            "دره آتشفشان" -> Color.rgb(91, 48, 39)
+            "قله یخی", "غار بلورین" -> Color.rgb(128, 183, 199)
+            "بیابان استخوان‌ها" -> Color.rgb(125, 91, 55)
+            else -> Color.rgb(37, 91, 61)
+        }
+        color(foliage)
+        for (i in 0..5) {
+            val x = 12f + i*67f
+            val sway = kotlin.math.sin(tick.toDouble()*1.1+i).toFloat()*3f
+            canvas.drawRoundRect(x, 150f, x+4f, 178f, 2f, 2f, p)
+            val leaf1 = android.graphics.Path().apply {
+                moveTo(x+2f, 165f); lineTo(x-9f+sway, 153f); lineTo(x+3f, 158f); close()
+            }
+            val leaf2 = android.graphics.Path().apply {
+                moveTo(x+3f, 160f); lineTo(x+13f+sway, 147f); lineTo(x+4f, 154f); close()
+            }
+            canvas.drawPath(leaf1,p); canvas.drawPath(leaf2,p)
+        }
+        color(Color.argb(100, 34, 39, 35))
+        for (i in 0..4) {
+            val x = 28f + i*79f
+            canvas.drawOval(x, 171f, x+17f, 178f, p)
+        }
+        // A soft atmospheric glow changes with the region's palette.
+        val glowColor = when (biome) {
+            "دره آتشفشان" -> Color.argb(24, 255, 104, 45)
+            "قله یخی", "غار بلورین" -> Color.argb(35, 185, 231, 255)
+            "سرزمین رعد" -> Color.argb(22, 185, 190, 255)
+            else -> Color.argb(20, 255, 227, 151)
+        }
+        color(glowColor)
+        canvas.drawOval(115f, 22f, 270f, 178f, p)
+
         // animated dinosaur
         val motionSpeed = when (dinosaur) {
             "رپتور سایه" -> 1.65f
