@@ -3,8 +3,11 @@ package com.sorena.dinosaur
 object QuestionBank {
     fun build(): List<MainActivity.Question> {
         val q = mutableListOf<MainActivity.Question>()
-        fun add(t:String, a:String, b:String, c:String, e:String, d:Int=1) {
-            q.add(MainActivity.Question(t, listOf(a,b,c), 0, e, d))
+        fun add(t:String, a:String, b:String, c:String, e:String, d:Int=1, topic:String="فارسی") {
+            q.add(MainActivity.Question(t, listOf(a,b,c), 0, e, d, topic))
+        }
+        fun addMath(t:String, a:String, b:String, c:String, e:String, d:Int=1) {
+            add(t, a, b, c, e, d, "ریاضی")
         }
         val letters = listOf(
             "آ" to listOf("آهو","آتش","آرد","آینه"), "ب" to listOf("باد","ببر","باغ","باران"),
@@ -69,23 +72,23 @@ object QuestionBank {
         // صدها تمرین جمع و تفریق متنوع تا ۲۰
         for (a in 0..10) for (b in 0..10) if (a+b in 1..20) {
             val x=a+b
-            add(a.toString()+" + "+b+" چند می‌شود؟",x.toString(),(x+1).toString(),(x-1).coerceAtLeast(0).toString(),a.toString()+" به‌علاوه "+b+" می‌شود "+x,if(x>10) 2 else 1)
+            addMath(a.toString()+" + "+b+" چند می‌شود؟",x.toString(),(x+1).toString(),(x-1).coerceAtLeast(0).toString(),a.toString()+" به‌علاوه "+b+" می‌شود "+x,if(x>10) 2 else 1)
         }
         for (a in 2..20) for (b in 1 until a) {
             val x=a-b
-            add(a.toString()+" − "+b+" چند می‌شود؟",x.toString(),(x+1).toString(),(x+2).coerceAtMost(20).toString(),a.toString()+" منهای "+b+" می‌شود "+x,if(a>10) 2 else 1)
+            addMath(a.toString()+" − "+b+" چند می‌شود؟",x.toString(),(x+1).toString(),(x+2).coerceAtMost(20).toString(),a.toString()+" منهای "+b+" می‌شود "+x,if(a>10) 2 else 1)
         }
         for (n in 1..30) {
-            add("عدد بعد از "+n+" کدام است؟",(n+1).toString(),n.toString(),(n+2).toString(),"بعد از "+n+" عدد "+(n+1)+" می‌آید.",if(n>10) 2 else 1)
-            if(n>1) add("عدد پیش از "+n+" کدام است؟",(n-1).toString(),n.toString(),(n+1).toString(),"پیش از "+n+" عدد "+(n-1)+" می‌آید.",if(n>10) 2 else 1)
+            addMath("عدد بعد از "+n+" کدام است؟",(n+1).toString(),n.toString(),(n+2).toString(),"بعد از "+n+" عدد "+(n+1)+" می‌آید.",if(n>10) 2 else 1)
+            if(n>1) addMath("عدد پیش از "+n+" کدام است؟",(n-1).toString(),n.toString(),(n+1).toString(),"پیش از "+n+" عدد "+(n-1)+" می‌آید.",if(n>10) 2 else 1)
         }
         for(n in 1..20) {
             val even=n%2==0
-            add(n.toString()+" زوج است یا فرد؟",if(even) "زوج" else "فرد",if(even) "فرد" else "زوج","هیچ‌کدام",n.toString()+" یک عدد "+(if(even) "زوج" else "فرد")+" است.")
+            addMath(n.toString()+" زوج است یا فرد؟",if(even) "زوج" else "فرد",if(even) "فرد" else "زوج","هیچ‌کدام",n.toString()+" یک عدد "+(if(even) "زوج" else "فرد")+" است.")
         }
         for(n in 1..15) {
-            add("الگو را کامل کن: "+n+"، "+(n+2)+"، "+(n+4)+"، ...",(n+6).toString(),(n+5).toString(),(n+8).toString(),"هر بار ۲ تا اضافه می‌شود.",2)
-            add("الگو را کامل کن: "+(n+10)+"، "+(n+9)+"، "+(n+8)+"، ...",(n+7).toString(),(n+6).toString(),(n+9).toString(),"هر بار یکی کم می‌شود.",2)
+            addMath("الگو را کامل کن: "+n+"، "+(n+2)+"، "+(n+4)+"، ...",(n+6).toString(),(n+5).toString(),(n+8).toString(),"هر بار ۲ تا اضافه می‌شود.",2)
+            addMath("الگو را کامل کن: "+(n+10)+"، "+(n+9)+"، "+(n+8)+"، ...",(n+7).toString(),(n+6).toString(),(n+9).toString(),"هر بار یکی کم می‌شود.",2)
         }
         // تمرین‌های تازه‌ی فارسی پایه اول: ترتیب حروف، کامل‌کردن واژه و جمله‌خوانی
         val alphabet = listOf("ا","ب","پ","ت","ث","ج","چ","ح","خ","د","ذ","ر","ز","ژ","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ک","گ","ل","م","ن","و","ه","ی")
@@ -168,12 +171,12 @@ object QuestionBank {
 
         // تمرین‌های تکمیلی ریاضی پایه اول: مقایسه، شمارش و مسئله‌های کوتاه
         for (n in 1..20) {
-            add("کدام عدد از "+n+" بزرگ‌تر است؟",(n+1).toString(),n.toString(),(n-1).coerceAtLeast(0).toString(),"عدد "+(n+1)+" از "+n+" بزرگ‌تر است.",if(n>=10) 2 else 1)
-            if (n > 1) add("کدام عدد از "+n+" کوچک‌تر است؟",(n-1).toString(),n.toString(),(n+1).toString(),"عدد "+(n-1)+" از "+n+" کوچک‌تر است.",if(n>10) 2 else 1)
+            addMath("کدام عدد از "+n+" بزرگ‌تر است؟",(n+1).toString(),n.toString(),(n-1).coerceAtLeast(0).toString(),"عدد "+(n+1)+" از "+n+" بزرگ‌تر است.",if(n>=10) 2 else 1)
+            if (n > 1) addMath("کدام عدد از "+n+" کوچک‌تر است؟",(n-1).toString(),n.toString(),(n+1).toString(),"عدد "+(n-1)+" از "+n+" کوچک‌تر است.",if(n>10) 2 else 1)
         }
         for (n in 1..10) {
-            add("شمارش دو تا دو تا: بعد از "+n+"، "+(n+2)+"، عدد بعدی چیست؟",(n+4).toString(),(n+3).toString(),(n+5).toString(),"در شمارش دو تا دو تا، هر بار ۲ تا اضافه می‌کنیم.")
-            add("اگر "+(n+2)+" مهره داشته باشی و ۲ مهره بدهی، چند مهره می‌ماند؟",n.toString(),(n+1).toString(),(n+3).toString(),"از "+(n+2)+" دو تا کم کنیم، "+n+" می‌ماند.")
+            addMath("شمارش دو تا دو تا: بعد از "+n+"، "+(n+2)+"، عدد بعدی چیست؟",(n+4).toString(),(n+3).toString(),(n+5).toString(),"در شمارش دو تا دو تا، هر بار ۲ تا اضافه می‌کنیم.")
+            addMath("اگر "+(n+2)+" مهره داشته باشی و ۲ مهره بدهی، چند مهره می‌ماند؟",n.toString(),(n+1).toString(),(n+3).toString(),"از "+(n+2)+" دو تا کم کنیم، "+n+" می‌ماند.")
         }
         val storyMath = listOf(
             listOf("سورنا ۳ دایناسور اسباب‌بازی دارد و ۲ تای دیگر می‌گیرد. چندتا دارد؟","۵","۴","۶"),
@@ -188,7 +191,7 @@ object QuestionBank {
             listOf("۱۰ سنگ داشتیم و ۳ سنگ را برداشتیم. چند سنگ ماند؟","۷","۶","۸")
         )
         storyMath.forEach { (prompt, answer, wrong1, wrong2) ->
-            add(prompt, answer, wrong1, wrong2, "با شمردن یا جمع و تفریق می‌توانی به پاسخ «"+answer+"» برسی.")
+            addMath(prompt, answer, wrong1, wrong2, "با شمردن یا جمع و تفریق می‌توانی به پاسخ «"+answer+"» برسی.")
         }
         val soundWords = listOf(
             "آهو" to "آ", "باد" to "ب", "پروانه" to "پ", "توت" to "ت",
