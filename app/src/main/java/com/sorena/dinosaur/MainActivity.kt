@@ -1945,6 +1945,58 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         })
         canvas.drawOval(-42f,-30f,38f,25f,p)
         canvas.drawCircle(27f,-28f,19f,p); canvas.drawOval(27f,-17f,65f,-4f,p)
+
+        // Polished character pass: shaded belly, layered skin, expressive face and limbs.
+        p.shader = android.graphics.LinearGradient(
+            -5f, -5f, 18f, 24f,
+            intArrayOf(Color.argb(225,255,239,190), Color.argb(220,190,143,91)),
+            null, android.graphics.Shader.TileMode.CLAMP
+        )
+        canvas.drawOval(-22f,-2f,25f,22f,p)
+        p.shader = null
+        // Soft contour gives the body a more dimensional illustrated silhouette.
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 2.2f
+        p.color = Color.argb(155,24,35,32)
+        canvas.drawOval(-42f,-30f,38f,25f,p)
+        canvas.drawCircle(27f,-28f,19f,p)
+        canvas.drawOval(27f,-17f,65f,-4f,p)
+        p.style = Paint.Style.FILL
+        // Individual scales catch the light along the back and shoulder.
+        for (i in 0..4) {
+            val sx = -27f + i*12f
+            color(Color.argb(105,255,238,172))
+            canvas.drawOval(sx,-23f,sx+5f,-18f,p)
+            color(Color.argb(75,20,45,34))
+            canvas.drawCircle(sx+2f,-11f,1.5f,p)
+        }
+        // Tiny forearm with curved claws.
+        color(Color.rgb(38,91,54))
+        val arm = android.graphics.Path().apply {
+            moveTo(2f,-3f); quadTo(12f,0f,17f,8f); quadTo(10f,12f,4f,7f); close()
+        }
+        canvas.drawPath(arm,p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 1.8f
+        p.color = Color.rgb(238,220,170)
+        canvas.drawLine(7f,7f,4f,11f,p)
+        canvas.drawLine(12f,7f,10f,11f,p)
+        p.style = Paint.Style.FILL
+        // Eye with iris, twin catchlights and a confident brow.
+        color(Color.rgb(255,249,220)); canvas.drawCircle(34f,-34f,6.2f,p)
+        color(Color.rgb(48,75,54)); canvas.drawCircle(35.5f,-34f,3.2f,p)
+        color(Color.WHITE); canvas.drawCircle(36.5f,-35.2f,1.25f,p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 2.2f
+        p.color = Color.argb(220,25,42,34)
+        canvas.drawLine(28f,-42f,40f,-40f,p)
+        p.strokeWidth = 1.5f
+        p.color = Color.rgb(65,42,35)
+        canvas.drawLine(42f,-8f,58f,-8f,p)
+        p.style = Paint.Style.FILL
+        color(Color.rgb(46,37,31)); canvas.drawCircle(57f,-13f,1.7f,p)
+        color(Color.argb(80,255,255,255)); canvas.drawOval(-28f,-26f,-9f,-21f,p)
+
         // Tail sways independently from the body
         canvas.save(); canvas.rotate(tailSwing, -38f, -12f)
         val tail=android.graphics.Path().apply { moveTo(-38f,-15f); lineTo(-76f,-31f); lineTo(-52f,0f); close() }
