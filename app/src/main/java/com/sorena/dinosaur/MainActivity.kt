@@ -1098,27 +1098,57 @@ private class DinoSceneView(context: android.content.Context, initialBiome: Stri
         p.color = Color.WHITE; p.strokeWidth = 1.4f
         canvas.drawLine(37f,-5f,54f,-5f,p)
         canvas.restore()
-        // young explorer hero (temporary generic design)
+        // Sorena's young explorer avatar: richer silhouette, layered outfit and lively scarf.
         val run = kotlin.math.sin(tick.toDouble()*1.7).toFloat()*4f
         val jump = kotlin.math.max(0f, kotlin.math.sin(tick.toDouble()*0.72).toFloat()) * 17f
-        canvas.save(); canvas.translate(95f, 145f+run-jump)
-        color(Color.rgb(244,190,142)); canvas.drawCircle(0f,-48f,19f,p)
-        color(Color.rgb(70,47,35)); canvas.drawArc(-19f,-68f,19f,-34f,180f,180f,true,p)
-        color(Color.rgb(37,111,173)); canvas.drawRoundRect(-17f,-28f,17f,18f,9f,9f,p)
-        // explorer backpack and bright adventure scarf
-        color(Color.rgb(190,112,48)); canvas.drawRoundRect(-25f,-23f,-15f,7f,4f,4f,p)
-        color(Color.rgb(245,174,52)); canvas.drawRoundRect(-14f,-23f,15f,-17f,3f,3f,p)
-        // alternating legs create a clear running cycle
         val stride = kotlin.math.sin(tick.toDouble()*2.2*motionSpeed).toFloat()*13f
-        p.color=Color.rgb(35,55,72); p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.strokeCap=Paint.Cap.ROUND
-        canvas.drawLine(-7f,13f,-9f+stride,39f,p)
-        canvas.drawLine(7f,13f,9f-stride,39f,p)
-        p.color=Color.rgb(244,190,142); p.strokeWidth=6f
+        canvas.save(); canvas.translate(95f, 145f+run-jump)
+        color(Color.argb(65,18,28,30)); canvas.drawOval(-25f,38f,27f,48f,p)
+        // Backpack, straps and rolled expedition bedroll
+        color(Color.rgb(151,82,39)); canvas.drawRoundRect(-27f,-25f,-13f,13f,6f,6f,p)
+        color(Color.rgb(218,151,76)); canvas.drawRoundRect(-29f,-28f,-12f,-18f,4f,4f,p)
+        color(Color.rgb(245,174,52)); canvas.drawRoundRect(-15f,-25f,14f,-18f,3f,3f,p)
+        // Face and hair
+        color(Color.rgb(244,190,142)); canvas.drawCircle(0f,-49f,19f,p)
+        color(Color.rgb(70,47,35)); canvas.drawOval(-19f,-69f,18f,-49f,p)
+        canvas.drawOval(-19f,-57f,-13f,-39f,p)
+        // Explorer cap with bright front badge
+        color(Color.rgb(36,78,91)); canvas.drawArc(-21f,-74f,21f,-47f,180f,180f,true,p)
+        canvas.drawRoundRect(-22f,-61f,20f,-55f,4f,4f,p)
+        color(Color.rgb(255,195,66)); canvas.drawCircle(0f,-63f,4f,p)
+        // Eyes, smile and cheek highlight
+        color(Color.rgb(53,42,37)); canvas.drawCircle(-7f,-49f,2f,p); canvas.drawCircle(7f,-49f,2f,p)
+        p.color=Color.rgb(135,72,61); p.style=Paint.Style.STROKE; p.strokeWidth=1.5f
+        canvas.drawArc(-6f,-46f,7f,-38f,15f,145f,false,p); p.style=Paint.Style.FILL
+        color(Color.argb(90,255,126,112)); canvas.drawCircle(-12f,-42f,3f,p)
+        // Layered blue expedition jacket with gold piping
+        color(Color.rgb(23,75,126)); canvas.drawRoundRect(-18f,-30f,18f,18f,9f,9f,p)
+        color(Color.rgb(70,151,204)); canvas.drawRoundRect(-13f,-28f,13f,13f,6f,6f,p)
+        color(Color.rgb(255,190,65)); canvas.drawRect(-2f,-26f,2f,11f,p)
+        canvas.drawCircle(0f,-12f,2f,p); canvas.drawCircle(0f,-2f,2f,p)
+        // Fluttering scarf tail
+        color(Color.rgb(236,91,58))
+        val scarf = android.graphics.Path().apply {
+            moveTo(10f,-27f); lineTo(27f,-22f); lineTo(35f,-12f + kotlin.math.sin(tick.toDouble()*2.5).toFloat()*5f)
+            lineTo(22f,-15f); lineTo(13f,-18f); close()
+        }
+        canvas.drawPath(scarf,p)
+        // Arms swing with the running cycle
+        p.color=Color.rgb(244,190,142); p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.strokeCap=Paint.Cap.ROUND
         canvas.drawLine(-15f,-17f,-25f+stride*0.45f,-2f,p)
         canvas.drawLine(15f,-17f,27f-stride*0.45f,-4f,p)
-        p.style=Paint.Style.FILL; p.strokeCap=Paint.Cap.BUTT
-        color(Color.rgb(28,38,48)); canvas.drawOval(-16f,35f+stride*0.18f,-4f,43f+stride*0.18f,p)
-        canvas.drawOval(4f,35f-stride*0.18f,16f,43f-stride*0.18f,p)
+        // Gloves
+        p.style=Paint.Style.FILL; color(Color.rgb(255,190,65))
+        canvas.drawCircle(-25f+stride*0.45f,-2f,4f,p); canvas.drawCircle(27f-stride*0.45f,-4f,4f,p)
+        // Trousers, articulated legs and sturdy explorer boots
+        p.color=Color.rgb(35,55,72); p.style=Paint.Style.STROKE; p.strokeWidth=8f
+        canvas.drawLine(-7f,13f,-9f+stride,37f,p); canvas.drawLine(7f,13f,9f-stride,37f,p)
+        p.style=Paint.Style.FILL; color(Color.rgb(28,38,48))
+        canvas.drawRoundRect(-18f,34f+stride*0.18f,-3f,44f+stride*0.18f,4f,4f,p)
+        canvas.drawRoundRect(3f,34f-stride*0.18f,18f,44f-stride*0.18f,4f,4f,p)
+        color(Color.rgb(255,190,65))
+        canvas.drawRect(-17f,37f+stride*0.18f,-4f,40f+stride*0.18f,p)
+        canvas.drawRect(4f,37f-stride*0.18f,17f,40f-stride*0.18f,p)
         canvas.restore()
         // brief feedback burst: hit the dinosaur or shield the explorer
         // Species signature particles: sparks, icy glints and shadow wisps
