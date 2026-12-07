@@ -1,6 +1,9 @@
 package com.sorena.dinosaur
 import android.app.Activity
 import android.os.Bundle
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.view.HapticFeedbackConstants
 import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -23,6 +26,7 @@ class MainActivity : Activity() {
     private var streak = 0
     private var bossHealth = 2
     private var playerHearts = 3
+    private var toneGenerator: ToneGenerator? = null
     private val usedQuestions = mutableSetOf<Int>()
     private lateinit var scoreView: TextView
     private lateinit var highScoreView: TextView
@@ -119,9 +123,20 @@ class MainActivity : Activity() {
     ) + QuestionBank.build()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        highScore = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("high_score", 0)
-        coins = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("coins", 0)
-        level = getSharedPreferences("sorena_game", MODE_PRIVATE).getInt("stage", 1)
+        val prefs = getSharedPreferences("sorena_game", MODE_PRIVATE)
+        score = prefs.getInt("score", 0)
+        highScore = prefs.getInt("high_score", 0)
+        coins = prefs.getInt("coins", 0)
+        level = prefs.getInt("stage", 1)
+        streak = prefs.getInt("streak", 0)
+        playerHearts = prefs.getInt("hearts", 3).coerceIn(1, 3)
+        bossHealth = prefs.getInt("boss_health", 2).coerceIn(0, 2)
+        answered = prefs.getInt("answered", 0)
+        correctInStage = prefs.getInt("correct_in_stage", 0)
+        prefs.getStringSet("used_questions", emptySet())?.forEach { value ->
+            value.toIntOrNull()?.takeIf { it in questions.indices }?.let { usedQuestions.add(it) }
+        }
+        toneGenerator = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 65) }.getOrNull()
         window.statusBarColor = Color.rgb(16, 45, 37)
         window.navigationBarColor = Color.rgb(16, 45, 37)
         buildScreen()
@@ -167,6 +182,34 @@ class MainActivity : Activity() {
         bossView.text = "👑 سلامت رئیس: " + (if (bossHealth > 0) "🟥".repeat(bossHealth) + "⬜".repeat(2 - bossHealth) else "شکست خورد!")
         healthView.text = "❤️ جان سورنا: " + "❤️".repeat(playerHearts) + "🖤".repeat(3 - playerHearts)
         refreshChallengeProgress()
+        saveProgress()
+    }
+    private fun saveProgress() {
+        getSharedPreferences("sorena_game", MODE_PRIVATE).edit()
+            .putInt("score", score)
+            .putInt("high_score", highScore)
+            .putInt("coins", coins)
+            .putInt("stage", level)
+            .putInt("streak", streak)
+            .putInt("hearts", playerHearts)
+            .putInt("boss_health", bossHealth)
+            .putInt("answered", answered)
+            .putInt("correct_in_stage", correctInStage)
+            .putStringSet("used_questions", usedQuestions.map { it.toString() }.toSet())
+            .apply()
+    }
+    override fun onPause() {
+        saveProgress()
+        super.onPause()
+    }
+    override fun onDestroy() {
+        toneGenerator?.release()
+        toneGenerator = null
+        super.onDestroy()
+    }
+    private fun playFeedback(correct: Boolean) {
+        answers.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        toneGenerator?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 130)
     }
     private fun refreshChallengeProgress() {
         val done = usedQuestions.size.coerceAtMost(10)
@@ -220,6 +263,7 @@ class MainActivity : Activity() {
         if (feedbackView.tag == q.title) return
         feedbackView.tag = q.title
         if (index == q.correct) {
+            playFeedback(true)
             sceneView.showImpact(true)
             streak++
             score++
@@ -232,6 +276,7 @@ class MainActivity : Activity() {
             if (score > highScore) highScore = score
             getSharedPreferences("sorena_game", MODE_PRIVATE).edit().putInt("high_score", highScore).putInt("coins", coins).apply()
         } else {
+            playFeedback(false)
             sceneView.showImpact(false)
             streak = 0
             playerHearts = (playerHearts - 1).coerceAtLeast(0)
