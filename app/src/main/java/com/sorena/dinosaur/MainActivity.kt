@@ -416,7 +416,7 @@ class MainActivity : Activity() {
                     else intArrayOf(Color.rgb(27,42,49), Color.rgb(20,33,42))
                 ).apply {
                     cornerRadius = 16f*d
-                    setStroke((if (current) 2.5f else 1f)*d,
+                    setStroke(((if (current) 2.5f else 1f)*d).toInt(),
                         if (current) Color.rgb(255,215,112)
                         else if (completed) Color.rgb(103,201,151)
                         else Color.rgb(66,91,99))
@@ -455,7 +455,7 @@ class MainActivity : Activity() {
         routePanel.addView(progressLabel)
         val worldProgress = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            progress = stageInWorld * 10
+            this.progress = stageInWorld * 10
             progressTintList = android.content.res.ColorStateList.valueOf(worldColors[worldIndex])
             progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(54,75,78))
         }
