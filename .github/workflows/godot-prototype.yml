@@ -47,6 +47,12 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME_DIR"
           EOF
           cat ~/.config/godot/editor_settings-4.tres
+      - name: Install Android SDK build tools
+        run: |
+          set -eux
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;33.0.2"
+          sdkmanager --list_installed
       - name: Export Android debug APK
         run: |
           set -eux
