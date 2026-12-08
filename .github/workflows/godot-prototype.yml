@@ -56,8 +56,12 @@ jobs:
       - name: Install Godot Android build template
         run: |
           set -eux
-          godot --headless --editor --path godot --install-android-build-template --quit
-          test -d ~/.local/share/godot/export_templates/4.3.stable
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -f "$TEMPLATE_DIR/android_source.zip"
+          mkdir -p godot/android/build
+          unzip -oq "$TEMPLATE_DIR/android_source.zip" -d godot/android/build
+          test -f godot/android/build/build.gradle
+          find godot/android/build -maxdepth 2 -type f | head -30
       - name: Export Android debug APK
         run: |
           set -eux
