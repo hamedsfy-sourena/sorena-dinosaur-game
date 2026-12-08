@@ -53,11 +53,16 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;33.0.2"
           sdkmanager --list_installed
+      - name: Install Godot Android build template
+        run: |
+          set -eux
+          godot --headless --editor --path godot --install-android-build-template --quit
+          test -d ~/.local/share/godot/export_templates/4.3.stable
       - name: Export Android debug APK
         run: |
           set -eux
           mkdir -p build/android
-          timeout 600s godot --headless --path godot --verbose --install-android-build-template --export-debug "Android" "$PWD/build/android/Sorena-3D-Prototype.apk"
+          timeout 600s godot --headless --path godot --verbose --export-debug "Android" "$PWD/build/android/Sorena-3D-Prototype.apk"
           test -s build/android/Sorena-3D-Prototype.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
